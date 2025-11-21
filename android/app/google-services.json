@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "274882629355",
+    "project_id": "somlocal",
+    "storage_bucket": "somlocal.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:274882629355:android:27a4e08d49d00d7f6c38ae",
+        "android_client_info": {
+          "package_name": "com.example.somlocal"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAZtjrx-odhRqJ2q5GZ1A_0Iit5ysDCUps"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -47,17 +47,9 @@ class _LoginViewState extends State<LoginView> {
             children: [
 
               /// LOGO
-              Image.asset("assets/logo.png", width: 120),
+              Image.asset("assets/logo.png", width: 300),
 
-              /*const SizedBox(height: 20),
-              const Text(
-                "SomLocal",
-                style: TextStyle(
-                  fontSize: 28,
-                  fontWeight: FontWeight.bold,
-                  color: Color(0xFF2F2F2F),
-                ),
-              ),*/
+        
 
               const SizedBox(height: 40),
 
@@ -113,7 +105,7 @@ class _LoginViewState extends State<LoginView> {
               /// Botó per anar al registre
               TextButton(
                 onPressed: () {
-                  /// després el connectarem al selector de ROL
+                  Navigator.pushNamed(context, "/register_role");
                 },
                 child: const Text("Crear un compte"),
               )

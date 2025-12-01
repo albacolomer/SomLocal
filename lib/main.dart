@@ -2,6 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'firebase_options.dart';
 import 'views/auth/login_view.dart';
+import 'views/auth/register_role_selector.dart';
+import 'views/auth/register_client_view.dart';
+import 'views/auth/register_comerc_view.dart';
+import 'views/auth/register_associacio_view.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -20,6 +24,13 @@ class SomLocalApp extends StatelessWidget {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       home: LoginView(),
+       routes: {
+      "/register_role": (context) => const RegisterRoleSelector(),
+
+    "/register_client": (context) => const RegisterClientView(),
+    "/register_comerc": (context) => const RegisterComercView(),
+    "/register_associacio": (context) => const RegisterAssociacioView(),
+  },
     );
   }
 }

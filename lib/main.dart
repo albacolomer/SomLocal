@@ -6,6 +6,7 @@ import 'views/auth/register_role_selector.dart';
 import 'views/auth/register_client_view.dart';
 import 'views/auth/register_comerc_view.dart';
 import 'views/auth/register_associacio_view.dart';
+import 'views/auth/auth_wrapper.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -23,7 +24,7 @@ class SomLocalApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      home: LoginView(),
+      home: const AuthWrapper(),
        routes: {
       "/register_role": (context) => const RegisterRoleSelector(),
 

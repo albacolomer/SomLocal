@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:somlocal/views/auth/auth_wrapper.dart';
 
 class LoginView extends StatefulWidget {
   const LoginView({super.key});
@@ -26,13 +27,19 @@ class _LoginViewState extends State<LoginView> {
         password: passwordController.text.trim(),
       );
 
-      /// 🔥 aquí després redirigirem segons rol del Firestore
-      print("Login correcte");
+      // Navegar de vuelta a AuthWrapper que detectará el estado de auth
+      // y mostrará la pantalla correspondiente según el rol
+      if (mounted) {
+        Navigator.of(context).pushReplacement(
+          MaterialPageRoute(builder: (context) => const AuthWrapper()),
+        );
+      }
     } catch (e) {
-      setState(() => errorMessage = e.toString());
+      setState(() {
+        errorMessage = e.toString();
+        loading = false;
+      });
     }
-
-    setState(() => loading = false);
   }
 
   @override

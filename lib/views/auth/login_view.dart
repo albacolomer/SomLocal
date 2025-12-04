@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:somlocal/views/auth/auth_wrapper.dart';
+import 'package:somlocal/utils/colors.dart';
+import 'package:somlocal/utils/styles.dart';
+import 'package:somlocal/utils/constants.dart';
+import 'package:somlocal/widgets/common/app_logo.dart';
 
 class LoginView extends StatefulWidget {
   const LoginView({super.key});
@@ -45,28 +49,22 @@ class _LoginViewState extends State<LoginView> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFFAF9F6), // fons suau
+      backgroundColor: AppColors.background,
       body: Center(
         child: Padding(
-          padding: const EdgeInsets.all(24),
+          padding: const EdgeInsets.all(AppConstants.paddingLarge),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-
               /// LOGO
-              Image.asset("assets/logo.png", width: 300),
-
-        
+              const AppLogo(width: 300),
 
               const SizedBox(height: 40),
 
               /// --- Email input ---
               TextField(
                 controller: emailController,
-                decoration: const InputDecoration(
-                  labelText: "Correu electrònic",
-                  border: OutlineInputBorder(),
-                ),
+                decoration: AppDecorations.inputDecoration("Correu electrònic"),
               ),
 
               const SizedBox(height: 12),
@@ -75,46 +73,40 @@ class _LoginViewState extends State<LoginView> {
               TextField(
                 controller: passwordController,
                 obscureText: true,
-                decoration: const InputDecoration(
-                  labelText: "Contrasenya",
-                  border: OutlineInputBorder(),
-                ),
+                decoration: AppDecorations.inputDecoration("Contrasenya"),
               ),
 
               const SizedBox(height: 18),
 
               /// ERROR
               if (errorMessage != null)
-                Text(errorMessage!, style: const TextStyle(color: Colors.red)),
+                Text(errorMessage!, style: AppTextStyles.error),
 
               const SizedBox(height: 18),
 
               /// --- BOTÓ LOGIN ---
-              SizedBox(
-                width: double.infinity,
-                height: 45,
-                child: ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF4C6B30),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                  ),
-                  onPressed: loading ? null : login,
-                  child: loading
-                      ? const CircularProgressIndicator(color: Colors.white)
-                      : const Text("Iniciar sessió"),
-                ),
+              ElevatedButton(
+                style: AppDecorations.primaryButtonStyle,
+                onPressed: loading ? null : login,
+                child: loading
+                    ? const CircularProgressIndicator(color: AppColors.white)
+                    : const Text("Inicia sessió", style: AppTextStyles.buttonText),
               ),
 
               const SizedBox(height: 12),
 
-              /// Botó per anar al registre
-              TextButton(
-                onPressed: () {
-                  Navigator.pushNamed(context, "/register_role");
-                },
-                child: const Text("Crear un compte"),
+              /// Link de registro
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const Text("Encara no tens compte? ", style: AppTextStyles.link),
+                  GestureDetector(
+                    onTap: () {
+                      Navigator.pushNamed(context, "/register_role");
+                    },
+                    child: const Text("REGISTRA'T", style: AppTextStyles.linkBold,),
+                  ),
+                ],
               )
             ],
           ),

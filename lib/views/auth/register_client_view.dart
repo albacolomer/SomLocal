@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:somlocal/utils/colors.dart';
+import 'package:somlocal/utils/styles.dart';
+import 'package:somlocal/utils/constants.dart';
 
 class RegisterClientView extends StatefulWidget {
   const RegisterClientView({super.key});
@@ -26,15 +29,18 @@ class _RegisterClientViewState extends State<RegisterClientView> {
     setState(() => _loading = true);
 
     try {
-      // 1️⃣ Crear usuari a Firebase Auth
+      // Crear usuario en Firebase Auth
       final UserCredential cred = await FirebaseAuth.instance
           .createUserWithEmailAndPassword(
         email: _emailCtrl.text.trim(),
         password: _passwordCtrl.text.trim(),
       );
 
-      // 2️⃣ Guardar dades a Cloud Firestore (colecció CLIENTS)
-      await FirebaseFirestore.instance.collection("clients").doc(cred.user!.uid).set({
+      // Guardar datos en Firestore
+      await FirebaseFirestore.instance
+          .collection("clients")
+          .doc(cred.user!.uid)
+          .set({
         "nom": _nameCtrl.text.trim(),
         "cognoms": _surnameCtrl.text.trim(),
         "email": _emailCtrl.text.trim(),
@@ -42,16 +48,18 @@ class _RegisterClientViewState extends State<RegisterClientView> {
         "data_registre": DateTime.now(),
       });
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("Compte creat correctament 🎉")),
-      );
-
-      Navigator.pop(context);
-
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text("Compte creat correctament")),
+        );
+        Navigator.pop(context);
+      }
     } on FirebaseAuthException catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text("Error: ${e.message}")),
-      );
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text("Error: ${e.message}")),
+        );
+      }
     }
 
     setState(() => _loading = false);
@@ -60,85 +68,135 @@ class _RegisterClientViewState extends State<RegisterClientView> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFFAF9F6),
-      appBar: AppBar(
-        backgroundColor: const Color(0xFF4C6B30),
-        title: const Text("Crear compte · Client"),
-      ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(22),
-        child: Form(
-          key: _formKey,
-          child: Column(
-            children: [
+      backgroundColor: AppColors.background,
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(AppConstants.paddingLarge),
+          child: Form(
+            key: _formKey,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const SizedBox(height: 20),
 
-              const SizedBox(height: 20),
-
-              _input("Nom", _nameCtrl),
-              const SizedBox(height: 12),
-
-              _input("Cognoms", _surnameCtrl),
-              const SizedBox(height: 12),
-
-              _input("Correu electrònic", _emailCtrl,
-                  type: TextInputType.emailAddress),
-              const SizedBox(height: 12),
-
-              _input("Contrasenya", _passwordCtrl, isPass: true),
-              const SizedBox(height: 12),
-
-              _input("Confirma la contrasenya", _confirmCtrl, isPass: true,
-                validatorExtra: (value) {
-                  if (value != _passwordCtrl.text) return "Les contrasenyes no coincideixen";
-                  return null;
-                }
-              ),
-
-              const SizedBox(height: 25),
-
-              _loading
-                  ? const CircularProgressIndicator()
-                  : ElevatedButton(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF4C6B30),
-                        minimumSize: const Size(double.infinity, 50),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(10)),
-                      ),
-                      onPressed: registerClient,
-                      child: const Text(
-                        "Crear compte",
-                        style: TextStyle(fontSize: 18, color: Colors.white),
-                      ),
+                // Botón "enrere" (atrás)
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: GestureDetector(
+                    onTap: () => Navigator.pop(context),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: const [
+                        Icon(Icons.arrow_back_ios, size: 16),
+                        SizedBox(width: 4),
+                        Text("enrere", style: AppTextStyles.link),
+                      ],
                     ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
+                  ),
+                ),
 
-  /// 📌 Input reusable
-  Widget _input(String label, TextEditingController ctrl,
-      {bool isPass = false,
-      TextInputType type = TextInputType.text,
-      String? Function(String?)? validatorExtra}) {
-    return TextFormField(
-      controller: ctrl,
-      obscureText: isPass,
-      keyboardType: type,
-      validator: (value) {
-        if (value == null || value.isEmpty) return "Camp obligatori";
-        if (validatorExtra != null) return validatorExtra(value);
-        return null;
-      },
-      decoration: InputDecoration(
-        labelText: label,
-        filled: true,
-        fillColor: const Color(0xFFEDEDED),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
-          borderSide: BorderSide.none,
+                const SizedBox(height: 40),
+
+                // Título
+                const Center(
+                  child: Text("REGISTRE", style: AppTextStyles.title),
+                ),
+
+                const SizedBox(height: 40),
+
+                // Nom
+                TextFormField(
+                  controller: _nameCtrl,
+                  decoration: AppDecorations.inputDecoration("Nom"),
+                  validator: (value) {
+                    if (value == null || value.isEmpty) {
+                      return "Camp obligatori";
+                    }
+                    return null;
+                  },
+                ),
+
+                const SizedBox(height: 16),
+
+                // Cognoms
+                TextFormField(
+                  controller: _surnameCtrl,
+                  decoration: AppDecorations.inputDecoration("Cognoms"),
+                  validator: (value) {
+                    if (value == null || value.isEmpty) {
+                      return "Camp obligatori";
+                    }
+                    return null;
+                  },
+                ),
+
+                const SizedBox(height: 16),
+
+                // Correu electrònic
+                TextFormField(
+                  controller: _emailCtrl,
+                  keyboardType: TextInputType.emailAddress,
+                  decoration: AppDecorations.inputDecoration("Correu electrònic"),
+                  validator: (value) {
+                    if (value == null || value.isEmpty) {
+                      return "Camp obligatori";
+                    }
+                    if (!value.contains('@')) {
+                      return "Correu electrònic no vàlid";
+                    }
+                    return null;
+                  },
+                ),
+
+                const SizedBox(height: 16),
+
+                // Contrasenya
+                TextFormField(
+                  controller: _passwordCtrl,
+                  obscureText: true,
+                  decoration: AppDecorations.inputDecoration("Contrasenya"),
+                  validator: (value) {
+                    if (value == null || value.isEmpty) {
+                      return "Camp obligatori";
+                    }
+                    if (value.length < 6) {
+                      return "Mínim 6 caràcters";
+                    }
+                    return null;
+                  },
+                ),
+
+                const SizedBox(height: 16),
+
+                // Confirmació contrasenya
+                TextFormField(
+                  controller: _confirmCtrl,
+                  obscureText: true,
+                  decoration: AppDecorations.inputDecoration("Confirmació contrasenya"),
+                  validator: (value) {
+                    if (value == null || value.isEmpty) {
+                      return "Camp obligatori";
+                    }
+                    if (value != _passwordCtrl.text) {
+                      return "Les contrasenyes no coincideixen";
+                    }
+                    return null;
+                  },
+                ),
+
+                const SizedBox(height: 40),
+
+                // Botón Registra't
+                ElevatedButton(
+                  style: AppDecorations.primaryButtonStyle,
+                  onPressed: _loading ? null : registerClient,
+                  child: _loading
+                      ? const CircularProgressIndicator(color: AppColors.white)
+                      : const Text("Registra't", style: AppTextStyles.buttonText),
+                ),
+              ],
+            ),
+          ),
         ),
       ),
     );

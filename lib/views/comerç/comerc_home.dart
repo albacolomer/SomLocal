@@ -61,41 +61,53 @@ class _ComercHomeViewState extends State<ComercHomeView> {
       body: SafeArea(
         child: _screens[_currentIndex],
       ),
-      bottomNavigationBar: BottomNavigationBar(
-        currentIndex: _currentIndex,
-        onTap: (index) {
-          setState(() {
-            _currentIndex = index;
-          });
-        },
-        type: BottomNavigationBarType.fixed,
-        backgroundColor: AppColors.background,
-        selectedItemColor: AppColors.white,
-        unselectedItemColor: AppColors.textPrimary,
-        selectedLabelStyle: const TextStyle(fontSize: 12),
-        unselectedLabelStyle: const TextStyle(fontSize: 12),
-        items: [
+      bottomNavigationBar: Container(
+        decoration: BoxDecoration(
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.1),
+              blurRadius: 10,
+              offset: const Offset(0, -2),
+            ),
+          ],
+        ),
+        child: BottomNavigationBar(
+          currentIndex: _currentIndex,
+          onTap: (index) {
+            setState(() {
+              _currentIndex = index;
+            });
+          },
+          type: BottomNavigationBarType.fixed,
+          backgroundColor: AppColors.background,
+          selectedItemColor: AppColors.white,
+          unselectedItemColor: AppColors.primary,
+          showSelectedLabels: false,
+          showUnselectedLabels: false,
+          elevation: 0,
+          items: [
           BottomNavigationBarItem(
             icon: _buildNavIcon(Icons.home, 0),
-            label: 'Inici',
+            label: '',
           ),
           BottomNavigationBarItem(
             icon: _buildNavIcon(Icons.shopping_bag, 1),
-            label: 'Productes',
+            label: '',
           ),
           BottomNavigationBarItem(
             icon: _buildNavIcon(Icons.link, 2),
-            label: 'Associacions',
+            label: '',
           ),
           BottomNavigationBarItem(
             icon: _buildNavIcon(Icons.comment, 3),
-            label: 'Ressenyes',
+            label: '',
           ),
           BottomNavigationBarItem(
             icon: _buildNavIcon(Icons.person, 4),
-            label: 'Perfil',
+            label: '',
           ),
         ],
+        ),
       ),
     );
   }
@@ -103,15 +115,24 @@ class _ComercHomeViewState extends State<ComercHomeView> {
   Widget _buildNavIcon(IconData icon, int index) {
     final isSelected = _currentIndex == index;
     return Container(
-      padding: const EdgeInsets.all(8),
+      padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: isSelected ? AppColors.primary : Colors.transparent,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: isSelected
+            ? [
+                BoxShadow(
+                  color: AppColors.primary.withValues(alpha: 0.3),
+                  blurRadius: 8,
+                  offset: const Offset(0, 2),
+                ),
+              ]
+            : null,
       ),
       child: Icon(
         icon,
-        color: isSelected ? AppColors.white : AppColors.textPrimary,
-        size: 24,
+        color: isSelected ? AppColors.white : AppColors.primary,
+        size: 26,
       ),
     );
   }

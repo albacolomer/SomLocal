@@ -24,6 +24,13 @@ class ComercMenuButton extends StatelessWidget {
         decoration: BoxDecoration(
           color: AppColors.widgetSecondary,
           borderRadius: BorderRadius.circular(AppConstants.borderRadiusMedium),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.08),
+              blurRadius: 8,
+              offset: const Offset(0, 2),
+            ),
+          ],
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,

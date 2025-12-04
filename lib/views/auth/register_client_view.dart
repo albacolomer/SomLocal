@@ -4,6 +4,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:somlocal/utils/colors.dart';
 import 'package:somlocal/utils/styles.dart';
 import 'package:somlocal/utils/constants.dart';
+import 'package:somlocal/views/auth/auth_wrapper.dart';
 
 class RegisterClientView extends StatefulWidget {
   const RegisterClientView({super.key});
@@ -52,7 +53,12 @@ class _RegisterClientViewState extends State<RegisterClientView> {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text("Compte creat correctament")),
         );
-        Navigator.pop(context);
+
+        // Navegar al AuthWrapper que redirigirá al home de cliente
+        Navigator.of(context).pushAndRemoveUntil(
+          MaterialPageRoute(builder: (context) => const AuthWrapper()),
+          (route) => false,
+        );
       }
     } on FirebaseAuthException catch (e) {
       if (mounted) {

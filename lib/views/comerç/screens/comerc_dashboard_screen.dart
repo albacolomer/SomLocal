@@ -1,0 +1,77 @@
+import 'package:flutter/material.dart';
+import 'package:somlocal/utils/colors.dart';
+import 'package:somlocal/utils/constants.dart';
+import 'package:somlocal/views/comerç/widgets/comerc_logo_widget.dart';
+import 'package:somlocal/views/comerç/widgets/comerc_rating_widget.dart';
+import 'package:somlocal/views/comerç/widgets/comerc_menu_button.dart';
+
+class ComercDashboardScreen extends StatelessWidget {
+  final String comecioName;
+  final String? logoUrl;
+
+  const ComercDashboardScreen({
+    super.key,
+    required this.comecioName,
+    this.logoUrl,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(AppConstants.paddingLarge),
+      child: Column(
+        children: [
+          const SizedBox(height: 20),
+
+          // Logo
+          ComercLogoWidget(logoUrl: logoUrl),
+
+          const SizedBox(height: 20),
+
+          // Nombre del comercio
+          Text(
+            comecioName,
+            style: TextStyle(
+              fontSize: 32,
+              fontWeight: FontWeight.bold,
+              color: AppColors.textPrimary,
+            ),
+          ),
+
+          const SizedBox(height: 30),
+
+          // Valoraciones (placeholder)
+          ComercRatingWidget(rating: null),
+
+          const SizedBox(height: 40),
+
+          // Botones
+          ComercMenuButton(
+            text: "Productes",
+            onTap: () {
+              // TODO: Navegar a productos
+            },
+          ),
+
+          const SizedBox(height: 16),
+
+          ComercMenuButton(
+            text: "Promocions",
+            onTap: () {
+              // TODO: Navegar a promociones
+            },
+          ),
+
+          const SizedBox(height: 16),
+
+          ComercMenuButton(
+            text: "Veure perfil públic",
+            onTap: () {
+              // TODO: Navegar a perfil público
+            },
+          ),
+        ],
+      ),
+    );
+  }
+}

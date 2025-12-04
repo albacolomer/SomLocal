@@ -1,56 +1,117 @@
 import 'package:flutter/material.dart';
-import 'package:somlocal/views/auth/login_view.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:somlocal/utils/colors.dart';
+import 'package:somlocal/views/comerç/screens/comerc_dashboard_screen.dart';
+import 'package:somlocal/views/comerç/screens/comerc_products_screen.dart';
+import 'package:somlocal/views/comerç/screens/comerc_associations_screen.dart';
+import 'package:somlocal/views/comerç/screens/comerc_reviews_screen.dart';
+import 'package:somlocal/views/comerç/screens/comerc_profile_screen.dart';
 
-void main() {
-  runApp(const MyApp());
-}
-
-class MyApp extends StatelessWidget {
-  const MyApp({Key? key}) : super(key: key);
+class ComercHomeView extends StatefulWidget {
+  const ComercHomeView({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Hola App',
-      theme: ThemeData(
-        primarySwatch: Colors.blue,
-      ),
-      home: const ComercHomeView(),
-    );
-  }
+  State<ComercHomeView> createState() => _ComercHomeViewState();
 }
 
-// Una pantalla simple que només mostra "hola" al centre.
-class ComercHomeView extends StatelessWidget {
-  const ComercHomeView({Key? key}) : super(key: key);
+class _ComercHomeViewState extends State<ComercHomeView> {
+  int _currentIndex = 0;
+  String _comecioName = "Carregant...";
+  String? _logoUrl;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadComercData();
+  }
+
+  Future<void> _loadComercData() async {
+    final user = FirebaseAuth.instance.currentUser;
+    if (user != null) {
+      final doc = await FirebaseFirestore.instance
+          .collection("comercos")
+          .doc(user.uid)
+          .get();
+
+      if (doc.exists) {
+        setState(() {
+          _comecioName = doc.data()?['nom'] ?? 'Comerç';
+          _logoUrl = doc.data()?['logo_url'];
+        });
+      }
+    }
+  }
+
+  List<Widget> get _screens => [
+        ComercDashboardScreen(
+          comecioName: _comecioName,
+          logoUrl: _logoUrl,
+        ),
+        const ComercProductsScreen(),
+        const ComercAssociationsScreen(),
+        const ComercReviewsScreen(),
+        const ComercProfileScreen(),
+      ];
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Pantalla Hola'),
-        centerTitle: true,
+      backgroundColor: AppColors.background,
+      body: SafeArea(
+        child: _screens[_currentIndex],
       ),
-      body: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const Text(
-              'hola comerç',
-              style: TextStyle(fontSize: 36),
-            ),
-            const SizedBox(height: 20),
-            ElevatedButton(
-              onPressed: () {
-                Navigator.pushReplacement(
-                  context,
-                  MaterialPageRoute(builder: (context) => const LoginView()),
-                );
-              },
-              child: const Text('Torna a Login'),
-            ),
-          ],
-        ),
+      bottomNavigationBar: BottomNavigationBar(
+        currentIndex: _currentIndex,
+        onTap: (index) {
+          setState(() {
+            _currentIndex = index;
+          });
+        },
+        type: BottomNavigationBarType.fixed,
+        backgroundColor: AppColors.background,
+        selectedItemColor: AppColors.white,
+        unselectedItemColor: AppColors.textPrimary,
+        selectedLabelStyle: const TextStyle(fontSize: 12),
+        unselectedLabelStyle: const TextStyle(fontSize: 12),
+        items: [
+          BottomNavigationBarItem(
+            icon: _buildNavIcon(Icons.home, 0),
+            label: 'Inici',
+          ),
+          BottomNavigationBarItem(
+            icon: _buildNavIcon(Icons.shopping_bag, 1),
+            label: 'Productes',
+          ),
+          BottomNavigationBarItem(
+            icon: _buildNavIcon(Icons.link, 2),
+            label: 'Associacions',
+          ),
+          BottomNavigationBarItem(
+            icon: _buildNavIcon(Icons.comment, 3),
+            label: 'Ressenyes',
+          ),
+          BottomNavigationBarItem(
+            icon: _buildNavIcon(Icons.person, 4),
+            label: 'Perfil',
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildNavIcon(IconData icon, int index) {
+    final isSelected = _currentIndex == index;
+    return Container(
+      padding: const EdgeInsets.all(8),
+      decoration: BoxDecoration(
+        color: isSelected ? AppColors.primary : Colors.transparent,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Icon(
+        icon,
+        color: isSelected ? AppColors.white : AppColors.textPrimary,
+        size: 24,
       ),
     );
   }

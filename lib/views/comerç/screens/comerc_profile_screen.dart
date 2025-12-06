@@ -10,6 +10,7 @@ import 'package:somlocal/services/storage_service.dart';
 import 'package:somlocal/views/comerç/widgets/profile_logo_picker.dart';
 import 'package:somlocal/views/comerç/widgets/editable_field.dart';
 import 'package:somlocal/views/comerç/widgets/horarios_dialog.dart';
+import 'package:somlocal/views/comerç/widgets/category_selector.dart';
 import 'package:somlocal/views/auth/auth_wrapper.dart';
 
 class ComercProfileScreen extends StatefulWidget {
@@ -238,10 +239,8 @@ class _ComercProfileScreenState extends State<ComercProfileScreen> {
           ),
 
           // Category
-          EditableField(
-            label: 'Categoria',
-            value: _comecioData?['categoria'] ?? '',
-            icon: Icons.category,
+          CategorySelector(
+            currentCategory: _comecioData?['categoria'] ?? 'General',
             onSave: (value) => _updateField('categoria', value),
           ),
 

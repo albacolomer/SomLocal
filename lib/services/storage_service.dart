@@ -49,4 +49,27 @@ class StorageService {
       throw Exception('Error eliminant la foto de perfil: $e');
     }
   }
+
+  /// Uploads an association logo to Firebase Storage
+  /// Returns the download URL of the uploaded image
+  Future<String> uploadAssociacioLogo(File file, String uid) async {
+    try {
+      final ref = _storage.ref().child('associacions/$uid/logo.jpg');
+      final uploadTask = await ref.putFile(file);
+      final downloadUrl = await uploadTask.ref.getDownloadURL();
+      return downloadUrl;
+    } catch (e) {
+      throw Exception('Error pujant el logo: $e');
+    }
+  }
+
+  /// Deletes an association logo from Firebase Storage
+  Future<void> deleteAssociacioLogo(String uid) async {
+    try {
+      final ref = _storage.ref().child('associacions/$uid/logo.jpg');
+      await ref.delete();
+    } catch (e) {
+      throw Exception('Error eliminant el logo: $e');
+    }
+  }
 }

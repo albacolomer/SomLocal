@@ -26,4 +26,27 @@ class StorageService {
       throw Exception('Error eliminant el logo: $e');
     }
   }
+
+  /// Uploads a client profile photo to Firebase Storage
+  /// Returns the download URL of the uploaded image
+  Future<String> uploadClientFoto(File file, String uid) async {
+    try {
+      final ref = _storage.ref().child('clients/$uid/foto_perfil.jpg');
+      final uploadTask = await ref.putFile(file);
+      final downloadUrl = await uploadTask.ref.getDownloadURL();
+      return downloadUrl;
+    } catch (e) {
+      throw Exception('Error pujant la foto de perfil: $e');
+    }
+  }
+
+  /// Deletes a client profile photo from Firebase Storage
+  Future<void> deleteClientFoto(String uid) async {
+    try {
+      final ref = _storage.ref().child('clients/$uid/foto_perfil.jpg');
+      await ref.delete();
+    } catch (e) {
+      throw Exception('Error eliminant la foto de perfil: $e');
+    }
+  }
 }

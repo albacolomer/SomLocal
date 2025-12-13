@@ -8,11 +8,13 @@ import 'package:somlocal/views/comerç/widgets/comerc_menu_button.dart';
 class ComercDashboardScreen extends StatelessWidget {
   final String comecioName;
   final String? logoUrl;
+  final VoidCallback? onProductsPressed;
 
   const ComercDashboardScreen({
     super.key,
     required this.comecioName,
     this.logoUrl,
+    this.onProductsPressed,
   });
 
   @override
@@ -48,9 +50,7 @@ class ComercDashboardScreen extends StatelessWidget {
           // Botones
           ComercMenuButton(
             text: "Productes",
-            onTap: () {
-              // TODO: Navegar a productos
-            },
+            onTap: onProductsPressed ?? () {},
           ),
 
           const SizedBox(height: 16),

@@ -47,6 +47,11 @@ class _ComercHomeViewState extends State<ComercHomeView> {
         ComercDashboardScreen(
           comecioName: _comecioName,
           logoUrl: _logoUrl,
+          onProductsPressed: () {
+            setState(() {
+              _currentIndex = 1;
+            });
+          },
         ),
         const ComercProductsScreen(),
         const ComercAssociationsScreen(),

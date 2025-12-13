@@ -1,99 +1,75 @@
 import 'dart:io';
-import 'package:firebase_storage/firebase_storage.dart';
+import 'dart:convert';
+import 'package:http/http.dart' as http;
+
 
 class StorageService {
-  final _storage = FirebaseStorage.instance;
+  static const String _cloudName = 'dfo6xgkw3';
+  static const String _uploadPreset = 'somlocal';
 
-  /// Uploads a commerce logo to Firebase Storage
+  Future<String> _uploadToCloudinary(File file) async {
+    if (!await file.exists()) {
+      throw Exception('El fitxer no existeix');
+    }
+
+    final uri = Uri.parse(
+      'https://api.cloudinary.com/v1_1/$_cloudName/image/upload',
+    );
+
+    final request = http.MultipartRequest('POST', uri)
+      ..fields['upload_preset'] = _uploadPreset
+      ..files.add(await http.MultipartFile.fromPath(
+        'file',
+        file.path,
+      ));
+
+    final response = await request.send();
+    final responseData = await response.stream.bytesToString();
+    final decoded = jsonDecode(responseData);
+
+    if (response.statusCode != 200) {
+      throw Exception('Error pujant imatge a Cloudinary');
+    }
+
+    return decoded['secure_url'];
+  }
+
   /// Returns the download URL of the uploaded image
   Future<String> uploadComercLogo(File file, String uid) async {
-    try {
-      final ref = _storage.ref().child('comercos/$uid/logo.jpg');
-      final uploadTask = await ref.putFile(file);
-      final downloadUrl = await uploadTask.ref.getDownloadURL();
-      return downloadUrl;
-    } catch (e) {
-      throw Exception('Error pujant el logo: $e');
-    }
+     return _uploadToCloudinary(file);
   }
 
   /// Deletes a commerce logo from Firebase Storage
   Future<void> deleteComercLogo(String uid) async {
-    try {
-      final ref = _storage.ref().child('comercos/$uid/logo.jpg');
-      await ref.delete();
-    } catch (e) {
-      throw Exception('Error eliminant el logo: $e');
-    }
   }
 
   /// Uploads a client profile photo to Firebase Storage
   /// Returns the download URL of the uploaded image
   Future<String> uploadClientFoto(File file, String uid) async {
-    try {
-      final ref = _storage.ref().child('clients/$uid/foto_perfil.jpg');
-      final uploadTask = await ref.putFile(file);
-      final downloadUrl = await uploadTask.ref.getDownloadURL();
-      return downloadUrl;
-    } catch (e) {
-      throw Exception('Error pujant la foto de perfil: $e');
-    }
+    return _uploadToCloudinary(file);
   }
 
   /// Deletes a client profile photo from Firebase Storage
   Future<void> deleteClientFoto(String uid) async {
-    try {
-      final ref = _storage.ref().child('clients/$uid/foto_perfil.jpg');
-      await ref.delete();
-    } catch (e) {
-      throw Exception('Error eliminant la foto de perfil: $e');
-    }
   }
 
   /// Uploads an association logo to Firebase Storage
   /// Returns the download URL of the uploaded image
   Future<String> uploadAssociacioLogo(File file, String uid) async {
-    try {
-      final ref = _storage.ref().child('associacions/$uid/logo.jpg');
-      final uploadTask = await ref.putFile(file);
-      final downloadUrl = await uploadTask.ref.getDownloadURL();
-      return downloadUrl;
-    } catch (e) {
-      throw Exception('Error pujant el logo: $e');
-    }
+    return _uploadToCloudinary(file);
   }
 
   /// Deletes an association logo from Firebase Storage
   Future<void> deleteAssociacioLogo(String uid) async {
-    try {
-      final ref = _storage.ref().child('associacions/$uid/logo.jpg');
-      await ref.delete();
-    } catch (e) {
-      throw Exception('Error eliminant el logo: $e');
-    }
   }
 
   /// Uploads a product image to Firebase Storage
   /// Returns the download URL of the uploaded image
   Future<String> uploadProductImage(File file, String uid, String productId) async {
-    try {
-      final ref = _storage.ref().child('comercos/$uid/products/$productId/image.jpg');
-      final uploadTask = await ref.putFile(file);
-      final downloadUrl = await uploadTask.ref.getDownloadURL();
-      return downloadUrl;
-    } catch (e) {
-      throw Exception('Error pujant la imatge del producte: $e');
-    }
+     return _uploadToCloudinary(file);
   }
 
   /// Deletes a product image from Firebase Storage
   Future<void> deleteProductImage(String uid, String productId) async {
-    try {
-      final ref = _storage.ref().child('comercos/$uid/products/$productId/image.jpg');
-      await ref.delete();
-    } catch (e) {
-      // Ignore error if image doesn't exist
-      print('Error eliminant la imatge del producte: $e');
-    }
   }
 }

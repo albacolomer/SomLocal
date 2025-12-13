@@ -29,7 +29,7 @@ class _LoginViewState extends State<LoginView> {
       await FirebaseAuth.instance.signInWithEmailAndPassword(
         email: emailController.text.trim(),
         password: passwordController.text.trim(),
-      );
+      ).timeout(const Duration(seconds: 15));
 
       // Navegar de vuelta a AuthWrapper que detectará el estado de auth
       // y mostrará la pantalla correspondiente según el rol
@@ -39,10 +39,32 @@ class _LoginViewState extends State<LoginView> {
         );
       }
     } catch (e) {
-      setState(() {
-        errorMessage = e.toString();
-        loading = false;
-      });
+      if (mounted) {
+        setState(() {
+          // Provide user-friendly error messages
+          if (e.toString().contains('user-not-found')) {
+            errorMessage = 'No existeix cap compte amb aquest correu electrònic';
+          } else if (e.toString().contains('wrong-password')) {
+            errorMessage = 'Contrasenya incorrecta';
+          } else if (e.toString().contains('invalid-email')) {
+            errorMessage = 'Correu electrònic no vàlid';
+          } else if (e.toString().contains('network-request-failed')) {
+            errorMessage = 'Error de connexió. Comprova la teva connexió a internet';
+          } else if (e.toString().contains('too-many-requests')) {
+            errorMessage = 'Massa intents. Torna-ho a provar més tard';
+          } else {
+            errorMessage = 'Error d\'inici de sessió. Torna-ho a provar';
+          }
+          loading = false;
+        });
+      }
+    } finally {
+      // Ensure loading is always reset
+      if (mounted) {
+        setState(() {
+          loading = false;
+        });
+      }
     }
   }
 

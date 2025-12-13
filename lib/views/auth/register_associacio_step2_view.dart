@@ -42,7 +42,7 @@ class _RegisterAssociacioStep2ViewState
       final cred = await FirebaseAuth.instance.createUserWithEmailAndPassword(
         email: widget.email,
         password: widget.password,
-      );
+      ).timeout(const Duration(seconds: 15));
 
       // Guardar datos en Firestore
       await FirebaseFirestore.instance
@@ -55,7 +55,7 @@ class _RegisterAssociacioStep2ViewState
         "descripcio": _descripcioCtrl.text.trim(),
         "rol": "associacio",
         "data_registre": DateTime.now(),
-      });
+      }).timeout(const Duration(seconds: 10));
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -70,13 +70,33 @@ class _RegisterAssociacioStep2ViewState
       }
     } on FirebaseAuthException catch (e) {
       if (mounted) {
+        String errorMsg;
+        if (e.code == 'email-already-in-use') {
+          errorMsg = 'Aquest correu electrònic ja està registrat';
+        } else if (e.code == 'weak-password') {
+          errorMsg = 'La contrasenya és massa feble';
+        } else if (e.code == 'invalid-email') {
+          errorMsg = 'Correu electrònic no vàlid';
+        } else if (e.code == 'network-request-failed') {
+          errorMsg = 'Error de connexió. Comprova la teva connexió a internet';
+        } else {
+          errorMsg = e.message ?? 'Error inesperat';
+        }
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(e.message ?? "Error inesperat")),
+          SnackBar(content: Text(errorMsg)),
         );
       }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Error de connexió. Torna-ho a provar')),
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _loading = false);
+      }
     }
-
-    setState(() => _loading = false);
   }
 
   @override

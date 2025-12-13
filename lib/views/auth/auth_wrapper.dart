@@ -7,29 +7,93 @@ import 'package:somlocal/views/associacio/associacio_home.dart';
 import 'package:somlocal/views/admin/admin_panel.dart';
 import 'package:somlocal/views/auth/login_view.dart';
 
-class AuthWrapper extends StatelessWidget {
+class AuthWrapper extends StatefulWidget {
   const AuthWrapper({super.key});
 
-  Future<String?> _getUserRole(String uid) async {
-    final db = FirebaseFirestore.instance;
-  
-    // Provar col·lecció "clients"
-    final client = await db.collection("clients").doc(uid).get();
-    if (client.exists) return "client";
+  @override
+  State<AuthWrapper> createState() => _AuthWrapperState();
+}
 
-    // Provar col·lecció "comercos"
-    final comerc = await db.collection("comercos").doc(uid).get();
-    if (comerc.exists) return "comerc";
+class _AuthWrapperState extends State<AuthWrapper> {
+  String? _cachedUid;
+  String? _cachedRole;
+  bool _isLoadingRole = false;
+  String? _roleError;
 
-    // Provar col·lecció "associacions"
-    final assoc = await db.collection("associacions").doc(uid).get();
-    if (assoc.exists) return "associacio";
+  Future<void> _getUserRole(String uid) async {
+    // Only fetch if UID changed or no cached role
+    if (_cachedUid == uid && _cachedRole != null) {
+      return;
+    }
 
-    // Provar admin
-    final admin = await db.collection("admins").doc(uid).get();
-    if (admin.exists) return "admin";
+    setState(() {
+      _isLoadingRole = true;
+      _roleError = null;
+    });
 
-    return null; // No trobat
+    try {
+      final db = FirebaseFirestore.instance;
+
+      // Provar col·lecció "clients" amb timeout
+      final client = await db.collection("clients").doc(uid).get()
+          .timeout(const Duration(seconds: 10));
+      if (client.exists) {
+        setState(() {
+          _cachedRole = "client";
+          _cachedUid = uid;
+          _isLoadingRole = false;
+        });
+        return;
+      }
+
+      // Provar col·lecció "comercos" amb timeout
+      final comerc = await db.collection("comercos").doc(uid).get()
+          .timeout(const Duration(seconds: 10));
+      if (comerc.exists) {
+        setState(() {
+          _cachedRole = "comerc";
+          _cachedUid = uid;
+          _isLoadingRole = false;
+        });
+        return;
+      }
+
+      // Provar col·lecció "associacions" amb timeout
+      final assoc = await db.collection("associacions").doc(uid).get()
+          .timeout(const Duration(seconds: 10));
+      if (assoc.exists) {
+        setState(() {
+          _cachedRole = "associacio";
+          _cachedUid = uid;
+          _isLoadingRole = false;
+        });
+        return;
+      }
+
+      // Provar admin amb timeout
+      final admin = await db.collection("admins").doc(uid).get()
+          .timeout(const Duration(seconds: 10));
+      if (admin.exists) {
+        setState(() {
+          _cachedRole = "admin";
+          _cachedUid = uid;
+          _isLoadingRole = false;
+        });
+        return;
+      }
+
+      // No trobat
+      setState(() {
+        _cachedRole = null;
+        _cachedUid = uid;
+        _isLoadingRole = false;
+      });
+    } catch (e) {
+      setState(() {
+        _roleError = e.toString();
+        _isLoadingRole = false;
+      });
+    }
   }
 
   @override
@@ -46,58 +110,117 @@ class AuthWrapper extends StatelessWidget {
 
         // ❌ No hi ha ningú loguejat → Login
         if (!snapshot.hasData) {
+          // Clear cache on logout
+          if (_cachedUid != null || _cachedRole != null) {
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              if (mounted) {
+                setState(() {
+                  _cachedUid = null;
+                  _cachedRole = null;
+                  _roleError = null;
+                  _isLoadingRole = false;
+                });
+              }
+            });
+          }
           return const LoginView();
         }
 
         // ✔ Usuari loguejat → mirar el rol
         final user = snapshot.data!;
-        
-        return FutureBuilder<String?>(
-          future: _getUserRole(user.uid),
-          builder: (context, roleSnapshot) {
 
-            if (roleSnapshot.connectionState == ConnectionState.waiting) {
-              return const Scaffold(
-                body: Center(child: CircularProgressIndicator()),
-              );
+        // Trigger role fetch if needed
+        if (_cachedUid != user.uid && !_isLoadingRole) {
+          // Call after this frame to avoid calling setState during build
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (mounted) {
+              _getUserRole(user.uid);
             }
+          });
+        }
 
-            final role = roleSnapshot.data;
+        // Show loading while fetching role
+        if (_isLoadingRole || (_cachedUid != user.uid)) {
+          return const Scaffold(
+            body: Center(child: CircularProgressIndicator()),
+          );
+        }
 
-            switch (role) {
-              case "client":
-                return const ClientHomeView();
-              case "comerc":
-                return const ComercHomeView();
-              case "associacio":
-                return const AssociacioHomeView();
-              case "admin":
-                return const AdminPanelView();
-              default:
-                return Scaffold(
-                  body: Center(
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        const Text(
-                          "Error: No s'ha pogut determinar el rol de l'usuari.",
-                          textAlign: TextAlign.center,
-                          style: TextStyle(fontSize: 16),
-                        ),
-                        const SizedBox(height: 20),
-                        ElevatedButton(
-                          onPressed: () async {
-                            await FirebaseAuth.instance.signOut();
-                          },
-                          child: const Text("Tornar a login"),
-                        ),
-                      ],
+        // Show error if role fetch failed
+        if (_roleError != null) {
+          return Scaffold(
+            body: Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const Padding(
+                    padding: EdgeInsets.all(20.0),
+                    child: Text(
+                      "Error de connexió amb la base de dades",
+                      textAlign: TextAlign.center,
+                      style: TextStyle(fontSize: 16),
                     ),
                   ),
-                );
-            }
-          },
-        );
+                  const SizedBox(height: 20),
+                  ElevatedButton(
+                    onPressed: () {
+                      setState(() {
+                        _cachedRole = null;
+                        _roleError = null;
+                      });
+                      _getUserRole(user.uid);
+                    },
+                    child: const Text("Tornar a intentar"),
+                  ),
+                  const SizedBox(height: 10),
+                  TextButton(
+                    onPressed: () async {
+                      await FirebaseAuth.instance.signOut();
+                    },
+                    child: const Text("Tancar sessió"),
+                  ),
+                ],
+              ),
+            ),
+          );
+        }
+
+        // Navigate based on cached role
+        switch (_cachedRole) {
+          case "client":
+            return const ClientHomeView();
+          case "comerc":
+            return const ComercHomeView();
+          case "associacio":
+            return const AssociacioHomeView();
+          case "admin":
+            return const AdminPanelView();
+          default:
+            return Scaffold(
+              body: Center(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Padding(
+                      padding: EdgeInsets.all(20.0),
+                      child: Text(
+                        "Error: No s'ha pogut determinar el rol de l'usuari.",
+                        textAlign: TextAlign.center,
+                        style: TextStyle(fontSize: 16),
+                      ),
+                    ),
+                    const SizedBox(height: 20),
+                    ElevatedButton(
+                      onPressed: () async {
+                        await FirebaseAuth.instance.signOut();
+                      },
+                      child: const Text("Tornar a login"),
+                    ),
+                  ],
+                ),
+              ),
+            );
+        }
       },
     );
   }

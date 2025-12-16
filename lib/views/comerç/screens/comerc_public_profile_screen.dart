@@ -7,7 +7,12 @@ import 'package:somlocal/utils/constants.dart';
 import 'package:somlocal/views/comerç/screens/comerc_public_products_screen.dart';
 
 class ComercPublicProfileScreen extends StatefulWidget {
-  const ComercPublicProfileScreen({super.key});
+  final String? comercioId; // null = ver propio perfil, string = ver otro comercio
+
+  const ComercPublicProfileScreen({
+    super.key,
+    this.comercioId,
+  });
 
   @override
   State<ComercPublicProfileScreen> createState() =>
@@ -17,19 +22,33 @@ class ComercPublicProfileScreen extends StatefulWidget {
 class _ComercPublicProfileScreenState extends State<ComercPublicProfileScreen> {
   Map<String, dynamic>? _comecioData;
   bool _loading = true;
+  bool _isFavorite = false; // Solo se usa si widget.comercioId != null
+  int _selectedRating = 0; // Rating seleccionado por el usuario
+  final _ressenhaController = TextEditingController();
 
   @override
   void initState() {
     super.initState();
     _loadComercData();
+    _loadFavoriteStatus();
+  }
+
+  @override
+  void dispose() {
+    _ressenhaController.dispose();
+    super.dispose();
   }
 
   Future<void> _loadComercData() async {
-    final user = FirebaseAuth.instance.currentUser;
-    if (user != null) {
+    // Si comercioId es null, cargar el comercio actual (propio perfil)
+    // Si no, cargar el comercio especificado
+    final comercioIdToLoad = widget.comercioId ??
+        FirebaseAuth.instance.currentUser?.uid;
+
+    if (comercioIdToLoad != null) {
       final doc = await FirebaseFirestore.instance
           .collection("comercos")
-          .doc(user.uid)
+          .doc(comercioIdToLoad)
           .get();
 
       if (doc.exists && mounted) {
@@ -37,6 +56,81 @@ class _ComercPublicProfileScreenState extends State<ComercPublicProfileScreen> {
           _comecioData = doc.data();
           _loading = false;
         });
+      }
+    }
+  }
+
+  Future<void> _loadFavoriteStatus() async {
+    // Solo cargar si estamos viendo otro comercio (widget.comercioId != null)
+    if (widget.comercioId == null) return;
+
+    final user = FirebaseAuth.instance.currentUser;
+    if (user != null) {
+      try {
+        final doc = await FirebaseFirestore.instance
+            .collection('clients')
+            .doc(user.uid)
+            .get();
+
+        if (mounted && doc.exists) {
+          final data = doc.data();
+          final favoritos = List<String>.from(data?['favoritos'] ?? []);
+          setState(() {
+            _isFavorite = favoritos.contains(widget.comercioId);
+          });
+        }
+      } catch (e) {
+        // Si falla, dejar como no favorito
+        if (mounted) {
+          setState(() {
+            _isFavorite = false;
+          });
+        }
+      }
+    }
+  }
+
+  Future<void> _toggleFavorite() async {
+    if (widget.comercioId == null) return;
+
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null) return;
+
+    setState(() {
+      _isFavorite = !_isFavorite;
+    });
+
+    try {
+      final doc = await FirebaseFirestore.instance
+          .collection('clients')
+          .doc(user.uid)
+          .get();
+
+      final data = doc.data();
+      final favoritos = List<String>.from(data?['favoritos'] ?? []);
+
+      if (_isFavorite) {
+        favoritos.add(widget.comercioId!);
+      } else {
+        favoritos.remove(widget.comercioId);
+      }
+
+      await FirebaseFirestore.instance
+          .collection('clients')
+          .doc(user.uid)
+          .set({'favoritos': favoritos}, SetOptions(merge: true));
+    } catch (e) {
+      // Si falla, revertir el estado
+      if (mounted) {
+        setState(() {
+          _isFavorite = !_isFavorite;
+        });
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Error guardant favorit: $e'),
+            backgroundColor: AppColors.error,
+          ),
+        );
       }
     }
   }
@@ -325,6 +419,17 @@ class _ComercPublicProfileScreenState extends State<ComercPublicProfileScreen> {
                         ],
                       ),
                     ),
+
+                    // Mostrar favorito solo si estamos viendo otro comercio
+                    if (widget.comercioId != null)
+                      IconButton(
+                        icon: Icon(
+                          _isFavorite ? Icons.favorite : Icons.favorite_border,
+                          color: _isFavorite ? AppColors.primary : AppColors.textPrimary,
+                          size: 32,
+                        ),
+                        onPressed: _toggleFavorite,
+                      ),
                   ],
                 ),
               ),
@@ -406,13 +511,15 @@ class _ComercPublicProfileScreenState extends State<ComercPublicProfileScreen> {
                     const EdgeInsets.symmetric(horizontal: AppConstants.paddingLarge),
                 child: GestureDetector(
                   onTap: () {
-                    final user = FirebaseAuth.instance.currentUser;
-                    if (user != null) {
+                    final comercioIdForProducts = widget.comercioId ??
+                        FirebaseAuth.instance.currentUser?.uid;
+
+                    if (comercioIdForProducts != null) {
                       Navigator.push(
                         context,
                         MaterialPageRoute(
                           builder: (_) => ComercPublicProductsScreen(
-                            comercioId: user.uid,
+                            comercioId: comercioIdForProducts,
                           ),
                         ),
                       );
@@ -537,6 +644,92 @@ class _ComercPublicProfileScreenState extends State<ComercPublicProfileScreen> {
                   ],
                 ),
               ),
+
+              const SizedBox(height: 24),
+
+              // Sección de reseñas - solo mostrar si es cliente viendo comercio
+              if (widget.comercioId != null)
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppConstants.paddingLarge,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        "Deixen's la teva ressenya:",
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+
+                      // Estrellas de rating
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: List.generate(5, (index) {
+                          return IconButton(
+                            icon: Icon(
+                              index < _selectedRating
+                                  ? Icons.star
+                                  : Icons.star_border,
+                              color: AppColors.primary,
+                              size: 32,
+                            ),
+                            onPressed: () {
+                              setState(() {
+                                _selectedRating = index + 1;
+                              });
+                            },
+                          );
+                        }),
+                      ),
+
+                      const SizedBox(height: 16),
+
+                      // TextField para la reseña
+                      TextField(
+                        controller: _ressenhaController,
+                        maxLines: 5,
+                        decoration: InputDecoration(
+                          hintText: 'Escriu la teva ressenya...',
+                          filled: true,
+                          fillColor: AppColors.widgetSecondary,
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(
+                              AppConstants.borderRadiusMedium,
+                            ),
+                            borderSide: BorderSide.none,
+                          ),
+                        ),
+                      ),
+
+                      const SizedBox(height: 16),
+
+                      // Botón enviar (deshabilitado por ahora)
+                      SizedBox(
+                        width: double.infinity,
+                        child: ElevatedButton(
+                          onPressed: () {
+                            // TODO: Implementar envío de reseña
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text('Funcionalitat en desenvolupament'),
+                                backgroundColor: AppColors.primary,
+                              ),
+                            );
+                          },
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: AppColors.primary,
+                            foregroundColor: AppColors.white,
+                          ),
+                          child: const Text('Enviar ressenya'),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
 
               const SizedBox(height: AppConstants.paddingLarge),
             ],

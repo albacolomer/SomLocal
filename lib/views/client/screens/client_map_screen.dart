@@ -5,7 +5,7 @@ import 'package:somlocal/utils/colors.dart';
 import 'package:somlocal/utils/constants.dart';
 import 'package:somlocal/utils/styles.dart';
 import 'package:somlocal/views/client/widgets/comercio_card.dart';
-import 'package:somlocal/views/client/screens/comercio_detail_screen.dart';
+import 'package:somlocal/views/comerç/screens/comerc_public_profile_screen.dart';
 
 class ClientMapScreen extends StatefulWidget {
   const ClientMapScreen({super.key});
@@ -345,8 +345,7 @@ class _ClientMapScreenState extends State<ClientMapScreen> {
                             Navigator.push(
                               context,
                               MaterialPageRoute(
-                                builder: (_) => ComercioDetailScreen(
-                                  comercioNom: comercio['nom'] ?? 'Comerç',
+                                builder: (_) => ComercPublicProfileScreen(
                                   comercioId: comercioId,
                                 ),
                               ),

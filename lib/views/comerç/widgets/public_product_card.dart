@@ -1,13 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:somlocal/utils/colors.dart';
 import 'package:somlocal/utils/constants.dart';
+import 'package:somlocal/views/comerç/screens/product_detail_screen.dart';
 
 class PublicProductCard extends StatelessWidget {
   final Map<String, dynamic> productData;
+  final String comercioId;
 
   const PublicProductCard({
     super.key,
     required this.productData,
+    required this.comercioId,
   });
 
   @override
@@ -15,39 +18,51 @@ class PublicProductCard extends StatelessWidget {
     final imageUrl = productData['image_url'] as String?;
     final name = productData['name'] as String? ?? 'Sense títol';
 
-    return Card(
-      elevation: 2,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppConstants.borderRadiusMedium),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          // Product image
-          Expanded(
-            child: ClipRRect(
-              borderRadius: BorderRadius.only(
-                topLeft: Radius.circular(AppConstants.borderRadiusMedium),
-                topRight: Radius.circular(AppConstants.borderRadiusMedium),
-              ),
-              child: _buildImage(imageUrl),
+    return GestureDetector(
+      onTap: () {
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => ProductDetailScreen(
+              productData: productData,
             ),
           ),
-          // Product name
-          Container(
-            padding: const EdgeInsets.all(8),
-            child: Text(
-              name,
-              style: const TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w600,
+        );
+      },
+      child: Card(
+        elevation: 2,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppConstants.borderRadiusMedium),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // Product image
+            Expanded(
+              child: ClipRRect(
+                borderRadius: BorderRadius.only(
+                  topLeft: Radius.circular(AppConstants.borderRadiusMedium),
+                  topRight: Radius.circular(AppConstants.borderRadiusMedium),
+                ),
+                child: _buildImage(imageUrl),
               ),
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              textAlign: TextAlign.center,
             ),
-          ),
-        ],
+            // Product name
+            Container(
+              padding: const EdgeInsets.all(8),
+              child: Text(
+                name,
+                style: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                ),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.center,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

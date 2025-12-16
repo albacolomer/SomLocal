@@ -136,6 +136,7 @@ class _ComercPublicProductsScreenState
                             final product = _products[index];
                             return PublicProductCard(
                               productData: product,
+                              comercioId: widget.comercioId,
                             );
                           },
                         ),

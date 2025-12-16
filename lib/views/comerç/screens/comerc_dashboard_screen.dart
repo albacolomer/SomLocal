@@ -4,6 +4,7 @@ import 'package:somlocal/utils/constants.dart';
 import 'package:somlocal/views/comerç/widgets/comerc_logo_widget.dart';
 import 'package:somlocal/views/comerç/widgets/comerc_rating_widget.dart';
 import 'package:somlocal/views/comerç/widgets/comerc_menu_button.dart';
+import 'package:somlocal/views/comerç/screens/comerc_public_profile_screen.dart';
 
 class ComercDashboardScreen extends StatelessWidget {
   final String comecioName;
@@ -67,7 +68,12 @@ class ComercDashboardScreen extends StatelessWidget {
           ComercMenuButton(
             text: "Veure perfil públic",
             onTap: () {
-              // TODO: Navegar a perfil público
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => const ComercPublicProfileScreen(),
+                ),
+              );
             },
           ),
         ],

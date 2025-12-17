@@ -21,6 +21,7 @@ class _ClientMapScreenState extends State<ClientMapScreen> {
   bool _loading = true;
   String _searchQuery = '';
   String? _selectedCategory;
+  bool _showOnlyFavorites = false;
   final TextEditingController _searchController = TextEditingController();
 
   @override
@@ -127,6 +128,11 @@ class _ClientMapScreenState extends State<ClientMapScreen> {
         }
       }
     }
+
+    // Si el filtre de favorits està actiu, re-aplicar filtres
+    if (_showOnlyFavorites) {
+      _filterComercios();
+    }
   }
 
   void _filterComercios() {
@@ -143,7 +149,11 @@ class _ClientMapScreenState extends State<ClientMapScreen> {
         final matchesCategory = _selectedCategory == null ||
             comercio['categoria'] == _selectedCategory;
 
-        return matchesSearch && matchesCategory;
+        // Filtro por favorits
+        final matchesFavorites = !_showOnlyFavorites ||
+            _favoritos.contains(comercio['id']);
+
+        return matchesSearch && matchesCategory && matchesFavorites;
       }).toList();
     });
   }
@@ -257,7 +267,16 @@ class _ClientMapScreenState extends State<ClientMapScreen> {
                 const SizedBox(width: 8),
                 _buildFilterChip('Municipis', false, () {}),
                 const SizedBox(width: 8),
-                _buildFilterChip('Label', false, () {}),
+                _buildFilterChip(
+                  'Preferits',
+                  _showOnlyFavorites,
+                  () {
+                    setState(() {
+                      _showOnlyFavorites = !_showOnlyFavorites;
+                      _filterComercios();
+                    });
+                  },
+                ),
               ],
             ),
           ),

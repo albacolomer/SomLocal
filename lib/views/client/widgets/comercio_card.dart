@@ -7,6 +7,8 @@ class ComercioCard extends StatelessWidget {
   final bool isFavorite;
   final VoidCallback onTap;
   final VoidCallback onFavoriteTap;
+  final double? averageRating;
+  final int totalReviews;
 
   const ComercioCard({
     super.key,
@@ -14,6 +16,8 @@ class ComercioCard extends StatelessWidget {
     required this.isFavorite,
     required this.onTap,
     required this.onFavoriteTap,
+    this.averageRating,
+    this.totalReviews = 0,
   });
 
   @override
@@ -77,13 +81,45 @@ class ComercioCard extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                     ),
                     const SizedBox(height: 4),
-                    Text(
-                      'Encara no hi ha ressenyes',
-                      style: TextStyle(
-                        fontSize: 14,
-                        color: AppColors.textPrimary.withValues(alpha: 0.6),
+                    if (totalReviews > 0)
+                      Row(
+                        children: [
+                          ...List.generate(5, (index) {
+                            if (index < averageRating!.floor()) {
+                              return const Icon(
+                                Icons.star,
+                                color: AppColors.primary,
+                                size: 14,
+                              );
+                            } else if (index < averageRating!) {
+                              return const Icon(
+                                Icons.star_half,
+                                color: AppColors.primary,
+                                size: 14,
+                              );
+                            } else {
+                              return const Icon(
+                                Icons.star_border,
+                                color: AppColors.primary,
+                                size: 14,
+                              );
+                            }
+                          }),
+                          const SizedBox(width: 4),
+                          Text(
+                            '${averageRating!.toStringAsFixed(1)} ($totalReviews)',
+                            style: const TextStyle(fontSize: 12),
+                          ),
+                        ],
+                      )
+                    else
+                      Text(
+                        'Encara no hi ha ressenyes',
+                        style: TextStyle(
+                          fontSize: 14,
+                          color: AppColors.textPrimary.withValues(alpha: 0.6),
+                        ),
                       ),
-                    ),
                   ],
                 ),
               ),

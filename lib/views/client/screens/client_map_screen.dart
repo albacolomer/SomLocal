@@ -6,6 +6,7 @@ import 'package:somlocal/utils/constants.dart';
 import 'package:somlocal/utils/styles.dart';
 import 'package:somlocal/views/client/widgets/comercio_card.dart';
 import 'package:somlocal/views/comerç/screens/comerc_public_profile_screen.dart';
+import 'package:somlocal/services/review_service.dart';
 
 class ClientMapScreen extends StatefulWidget {
   const ClientMapScreen({super.key});
@@ -44,14 +45,24 @@ class _ClientMapScreenState extends State<ClientMapScreen> {
       final snapshot =
           await FirebaseFirestore.instance.collection('comercos').get();
 
+      // Carregar comerços amb les seves estadístiques de ressenyes
+      final comerciosList = snapshot.docs.map((doc) {
+        return {
+          'id': doc.id,
+          ...doc.data(),
+        };
+      }).toList();
+
+      // Carregar stats de ressenyes per cada comerç
+      for (var comercio in comerciosList) {
+        final stats = await ReviewService().getComercioRatingStats(comercio['id']);
+        comercio['averageRating'] = stats['average'];
+        comercio['totalReviews'] = stats['total'];
+      }
+
       if (mounted) {
         setState(() {
-          _comercios = snapshot.docs.map((doc) {
-            return {
-              'id': doc.id,
-              ...doc.data(),
-            };
-          }).toList();
+          _comercios = comerciosList;
           _comerciosFiltrados = _comercios;
           _loading = false;
         });
@@ -360,6 +371,8 @@ class _ClientMapScreenState extends State<ClientMapScreen> {
                         return ComercioCard(
                           comercioData: comercio,
                           isFavorite: _favoritos.contains(comercioId),
+                          averageRating: comercio['averageRating'],
+                          totalReviews: comercio['totalReviews'] ?? 0,
                           onTap: () {
                             Navigator.push(
                               context,

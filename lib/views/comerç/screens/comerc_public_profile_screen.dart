@@ -5,6 +5,8 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:somlocal/utils/colors.dart';
 import 'package:somlocal/utils/constants.dart';
 import 'package:somlocal/views/comerç/screens/comerc_public_products_screen.dart';
+import 'package:somlocal/models/review.dart';
+import 'package:somlocal/services/review_service.dart';
 
 class ComercPublicProfileScreen extends StatefulWidget {
   final String? comercioId; // null = ver propio perfil, string = ver otro comercio
@@ -25,12 +27,20 @@ class _ComercPublicProfileScreenState extends State<ComercPublicProfileScreen> {
   bool _isFavorite = false; // Solo se usa si widget.comercioId != null
   int _selectedRating = 0; // Rating seleccionado por el usuario
   final _ressenhaController = TextEditingController();
+  Review? _existingReview; // Ressenya existent del client
+  bool _loadingReview = false;
+  double? _averageRating; // Mitjana de ressenyes
+  int _totalReviews = 0; // Total de ressenyes
 
   @override
   void initState() {
     super.initState();
     _loadComercData();
     _loadFavoriteStatus();
+    _loadRatingStats();
+    if (widget.comercioId != null) {
+      _loadExistingReview();
+    }
   }
 
   @override
@@ -128,6 +138,121 @@ class _ComercPublicProfileScreenState extends State<ComercPublicProfileScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Error guardant favorit: $e'),
+            backgroundColor: AppColors.error,
+          ),
+        );
+      }
+    }
+  }
+
+  Future<void> _loadExistingReview() async {
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null || widget.comercioId == null) return;
+
+    setState(() => _loadingReview = true);
+
+    try {
+      final review = await ReviewService().getClientReviewForComercio(
+        user.uid,
+        widget.comercioId!,
+      );
+
+      if (mounted) {
+        setState(() {
+          _existingReview = review;
+          if (review != null) {
+            _selectedRating = review.rating;
+            _ressenhaController.text = review.comentari ?? '';
+          }
+          _loadingReview = false;
+        });
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() => _loadingReview = false);
+      }
+    }
+  }
+
+  Future<void> _loadRatingStats() async {
+    final comercioIdToLoad = widget.comercioId ??
+        FirebaseAuth.instance.currentUser?.uid;
+
+    if (comercioIdToLoad == null) return;
+
+    try {
+      final stats = await ReviewService().getComercioRatingStats(
+        comercioIdToLoad,
+      );
+
+      if (mounted) {
+        setState(() {
+          _averageRating = stats['average'];
+          _totalReviews = stats['total'];
+        });
+      }
+    } catch (e) {
+      // Error carregant stats, deixar valors per defecte
+    }
+  }
+
+  Future<void> _submitReview() async {
+    if (_selectedRating == 0) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Si us plau, selecciona una puntuació'),
+          backgroundColor: AppColors.error,
+        ),
+      );
+      return;
+    }
+
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null || widget.comercioId == null) return;
+
+    try {
+      // Carregar dades del client
+      final clientDoc = await FirebaseFirestore.instance
+          .collection('clients')
+          .doc(user.uid)
+          .get();
+
+      if (!clientDoc.exists) return;
+
+      final clientData = clientDoc.data()!;
+
+      final review = Review(
+        id: '', // Firestore generarà l'ID
+        comercioId: widget.comercioId!,
+        clientId: user.uid,
+        rating: _selectedRating,
+        comentari: _ressenhaController.text.trim().isEmpty
+            ? null
+            : _ressenhaController.text.trim(),
+        timestamp: DateTime.now(),
+        clientNom: clientData['nom'],
+        clientCognoms: clientData['cognoms'],
+      );
+
+      await ReviewService().addReview(review);
+
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Ressenya publicada correctament'),
+            backgroundColor: AppColors.primary,
+          ),
+        );
+
+        // Recarregar ressenya i stats
+        await _loadExistingReview();
+        await _loadRatingStats();
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Error publicant ressenya: $e'),
             backgroundColor: AppColors.error,
           ),
         );
@@ -409,13 +534,45 @@ class _ComercPublicProfileScreenState extends State<ComercPublicProfileScreen> {
                             ),
                           ),
                           const SizedBox(height: 8),
-                          Text(
-                            'Encara no hi ha cap ressenya',
-                            style: TextStyle(
-                              fontSize: 14,
-                              color: AppColors.textPrimary.withValues(alpha: 0.6),
+                          if (_totalReviews > 0)
+                            Row(
+                              children: [
+                                ...List.generate(5, (index) {
+                                  if (index < _averageRating!.floor()) {
+                                    return const Icon(
+                                      Icons.star,
+                                      color: AppColors.primary,
+                                      size: 16,
+                                    );
+                                  } else if (index < _averageRating!) {
+                                    return const Icon(
+                                      Icons.star_half,
+                                      color: AppColors.primary,
+                                      size: 16,
+                                    );
+                                  } else {
+                                    return const Icon(
+                                      Icons.star_border,
+                                      color: AppColors.primary,
+                                      size: 16,
+                                    );
+                                  }
+                                }),
+                                const SizedBox(width: 8),
+                                Text(
+                                  '${_averageRating!.toStringAsFixed(1)} ($_totalReviews)',
+                                  style: const TextStyle(fontSize: 14),
+                                ),
+                              ],
+                            )
+                          else
+                            Text(
+                              'Encara no hi ha cap ressenya',
+                              style: TextStyle(
+                                fontSize: 14,
+                                color: AppColors.textPrimary.withValues(alpha: 0.6),
+                              ),
                             ),
-                          ),
                         ],
                       ),
                     ),
@@ -677,11 +834,13 @@ class _ComercPublicProfileScreenState extends State<ComercPublicProfileScreen> {
                               color: AppColors.primary,
                               size: 32,
                             ),
-                            onPressed: () {
-                              setState(() {
-                                _selectedRating = index + 1;
-                              });
-                            },
+                            onPressed: _existingReview != null
+                                ? null
+                                : () {
+                                    setState(() {
+                                      _selectedRating = index + 1;
+                                    });
+                                  },
                           );
                         }),
                       ),
@@ -692,6 +851,7 @@ class _ComercPublicProfileScreenState extends State<ComercPublicProfileScreen> {
                       TextField(
                         controller: _ressenhaController,
                         maxLines: 5,
+                        enabled: _existingReview == null,
                         decoration: InputDecoration(
                           hintText: 'Escriu la teva ressenya...',
                           filled: true,
@@ -707,25 +867,114 @@ class _ComercPublicProfileScreenState extends State<ComercPublicProfileScreen> {
 
                       const SizedBox(height: 16),
 
-                      // Botón enviar (deshabilitado por ahora)
-                      SizedBox(
-                        width: double.infinity,
-                        child: ElevatedButton(
-                          onPressed: () {
-                            // TODO: Implementar envío de reseña
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                content: Text('Funcionalitat en desenvolupament'),
-                                backgroundColor: AppColors.primary,
+                      // Botón enviar o mensaje si ya existe ressenya
+                      if (_existingReview != null)
+                        Container(
+                          width: double.infinity,
+                          padding: const EdgeInsets.all(
+                            AppConstants.paddingMedium,
+                          ),
+                          decoration: BoxDecoration(
+                            color: AppColors.primary.withValues(alpha: 0.1),
+                            borderRadius: BorderRadius.circular(
+                              AppConstants.borderRadiusMedium,
+                            ),
+                          ),
+                          child: Text(
+                            'Ja has posat una ressenya a aquest comerç',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              color: AppColors.primary,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        )
+                      else
+                        SizedBox(
+                          width: double.infinity,
+                          child: ElevatedButton(
+                            onPressed: _submitReview,
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: AppColors.primary,
+                              foregroundColor: AppColors.white,
+                            ),
+                            child: const Text('Enviar ressenya'),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+
+              const SizedBox(height: 24),
+
+              // Llista de ressenyes existents
+              if (_totalReviews > 0)
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppConstants.paddingLarge,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'Ressenyes dels clients:',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+
+                      FutureBuilder<List<Review>>(
+                        future: ReviewService().getComercioReviews(
+                          widget.comercioId ??
+                              FirebaseAuth.instance.currentUser!.uid,
+                          orderBy: 'timestamp',
+                        ),
+                        builder: (context, snapshot) {
+                          if (snapshot.connectionState ==
+                              ConnectionState.waiting) {
+                            return const Center(
+                              child: Padding(
+                                padding: EdgeInsets.all(20),
+                                child: CircularProgressIndicator(
+                                  color: AppColors.primary,
+                                ),
                               ),
                             );
-                          },
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: AppColors.primary,
-                            foregroundColor: AppColors.white,
-                          ),
-                          child: const Text('Enviar ressenya'),
-                        ),
+                          }
+
+                          if (!snapshot.hasData || snapshot.data!.isEmpty) {
+                            return const SizedBox();
+                          }
+
+                          // Mostrar només les 3 primeres
+                          final reviews = snapshot.data!.take(3).toList();
+
+                          return Column(
+                            children: [
+                              ...reviews
+                                  .map((review) => _buildReviewCard(review)),
+                              if (snapshot.data!.length > 3)
+                                Padding(
+                                  padding: const EdgeInsets.only(top: 8),
+                                  child: TextButton(
+                                    onPressed: () {
+                                      // Scroll fins a la secció de ressenyes
+                                      // (podríem implementar navegació a una pantalla completa si cal)
+                                    },
+                                    child: Text(
+                                      'Veure totes les ressenyes (${snapshot.data!.length})',
+                                      style: const TextStyle(
+                                        color: AppColors.primary,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                            ],
+                          );
+                        },
                       ),
                     ],
                   ),
@@ -737,5 +986,83 @@ class _ComercPublicProfileScreenState extends State<ComercPublicProfileScreen> {
         ),
       ),
     );
+  }
+
+  Widget _buildReviewCard(Review review) {
+    return Card(
+      margin: const EdgeInsets.only(bottom: AppConstants.paddingMedium),
+      elevation: 2,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppConstants.borderRadiusMedium),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(AppConstants.paddingMedium),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Header amb avatar i nom del client
+            Row(
+              children: [
+                CircleAvatar(
+                  radius: 20,
+                  backgroundColor: AppColors.primary.withValues(alpha: 0.2),
+                  child: const Icon(
+                    Icons.person,
+                    color: AppColors.primary,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        '${review.clientNom} ${review.clientCognoms}',
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      Text(
+                        _formatDate(review.timestamp),
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: AppColors.textPrimary.withValues(alpha: 0.6),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+
+            const SizedBox(height: 12),
+
+            // Estrelles
+            Row(
+              children: List.generate(5, (index) {
+                return Icon(
+                  index < review.rating ? Icons.star : Icons.star_border,
+                  color: AppColors.primary,
+                  size: 20,
+                );
+              }),
+            ),
+
+            if (review.comentari != null) ...[
+              const SizedBox(height: 12),
+              Text(
+                review.comentari!,
+                style: const TextStyle(fontSize: 14),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  String _formatDate(DateTime date) {
+    return '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year}';
   }
 }

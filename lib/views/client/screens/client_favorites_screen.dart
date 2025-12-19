@@ -5,6 +5,7 @@ import 'package:somlocal/utils/colors.dart';
 import 'package:somlocal/utils/constants.dart';
 import 'package:somlocal/views/client/widgets/comercio_card.dart';
 import 'package:somlocal/views/comerç/screens/comerc_public_profile_screen.dart';
+import 'package:somlocal/services/review_service.dart';
 
 class ClientFavoritesScreen extends StatefulWidget {
   final VoidCallback? onNavigateToMap;
@@ -73,12 +74,21 @@ class _ClientFavoritesScreenState extends State<ClientFavoritesScreen> {
       );
 
       // 3. Construir llista mantenint l'ordre dels favorits
+      final comerciosList = comerciosDocs
+          .where((doc) => doc.exists)
+          .map((doc) => {'id': doc.id, ...doc.data()!})
+          .toList();
+
+      // 4. Carregar stats de ressenyes per cada comerç
+      for (var comercio in comerciosList) {
+        final stats = await ReviewService().getComercioRatingStats(comercio['id']);
+        comercio['averageRating'] = stats['average'];
+        comercio['totalReviews'] = stats['total'];
+      }
+
       if (mounted) {
         setState(() {
-          _favoritesComercios = comerciosDocs
-              .where((doc) => doc.exists)
-              .map((doc) => {'id': doc.id, ...doc.data()!})
-              .toList();
+          _favoritesComercios = comerciosList;
           _filteredFavorites = _favoritesComercios;
           _loading = false;
         });
@@ -295,6 +305,8 @@ class _ClientFavoritesScreenState extends State<ClientFavoritesScreen> {
                           return ComercioCard(
                             comercioData: comercio,
                             isFavorite: _favoritoIds.contains(comercioId),
+                            averageRating: comercio['averageRating'],
+                            totalReviews: comercio['totalReviews'] ?? 0,
                             onTap: () {
                               Navigator.push(
                                 context,

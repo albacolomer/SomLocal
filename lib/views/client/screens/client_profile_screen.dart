@@ -10,6 +10,7 @@ import 'package:somlocal/views/comerç/widgets/profile_logo_picker.dart';
 import 'package:somlocal/views/client/widgets/profile_menu_button.dart';
 import 'package:somlocal/views/client/screens/client_config_screen.dart';
 import 'package:somlocal/views/client/screens/client_favorites_screen.dart';
+import 'package:somlocal/views/client/screens/client_reviews_screen.dart';
 import 'package:somlocal/views/auth/auth_wrapper.dart';
 
 class ClientProfileScreen extends StatefulWidget {
@@ -174,9 +175,10 @@ class _ClientProfileScreenState extends State<ClientProfileScreen> {
           ProfileMenuButton(
             label: 'Les meves ressenyes',
             onTap: () {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text('Funcionalitat en desenvolupament'),
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => const ClientReviewsScreen(),
                 ),
               );
             },

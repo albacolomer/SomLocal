@@ -13,7 +13,12 @@ import 'package:somlocal/views/client/screens/client_favorites_screen.dart';
 import 'package:somlocal/views/auth/auth_wrapper.dart';
 
 class ClientProfileScreen extends StatefulWidget {
-  const ClientProfileScreen({super.key});
+  final VoidCallback? onNavigateToMap;
+
+  const ClientProfileScreen({
+    super.key,
+    this.onNavigateToMap,
+  });
 
   @override
   State<ClientProfileScreen> createState() => _ClientProfileScreenState();
@@ -184,7 +189,9 @@ class _ClientProfileScreenState extends State<ClientProfileScreen> {
               Navigator.push(
                 context,
                 MaterialPageRoute(
-                  builder: (_) => const ClientFavoritesScreen(),
+                  builder: (_) => ClientFavoritesScreen(
+                    onNavigateToMap: widget.onNavigateToMap,
+                  ),
                 ),
               );
             },

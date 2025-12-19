@@ -47,7 +47,13 @@ class _ClientHomeViewState extends State<ClientHomeView> {
         const ClientHomeScreen(),
         const ClientMapScreen(),
         const ClientAssociationsScreen(),
-        const ClientProfileScreen(),
+        ClientProfileScreen(
+          onNavigateToMap: () {
+            setState(() {
+              _currentIndex = 1; // Canviar a la tab del mapa
+            });
+          },
+        ),
       ];
 
   @override

@@ -7,7 +7,12 @@ import 'package:somlocal/views/client/widgets/comercio_card.dart';
 import 'package:somlocal/views/comerç/screens/comerc_public_profile_screen.dart';
 
 class ClientFavoritesScreen extends StatefulWidget {
-  const ClientFavoritesScreen({super.key});
+  final VoidCallback? onNavigateToMap;
+
+  const ClientFavoritesScreen({
+    super.key,
+    this.onNavigateToMap,
+  });
 
   @override
   State<ClientFavoritesScreen> createState() => _ClientFavoritesScreenState();
@@ -356,9 +361,10 @@ class _ClientFavoritesScreenState extends State<ClientFavoritesScreen> {
             const SizedBox(height: 32),
             ElevatedButton(
               onPressed: () {
-                // Tornar al ClientHome (fer pop fins arribar-hi)
-                // Des de ClientFavoritesScreen -> ClientProfileScreen -> ClientHome
+                // Tornar al ClientHome i canviar a la tab del mapa
                 Navigator.of(context).popUntil((route) => route.isFirst);
+                // Executar callback per canviar a la tab del mapa
+                widget.onNavigateToMap?.call();
               },
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.primary,

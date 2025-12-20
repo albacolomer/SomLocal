@@ -5,6 +5,7 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:somlocal/utils/colors.dart';
 import 'package:somlocal/utils/constants.dart';
 import 'package:somlocal/views/comerç/screens/comerc_public_products_screen.dart';
+import 'package:somlocal/views/comerç/screens/comerc_public_reviews_screen.dart';
 import 'package:somlocal/models/review.dart';
 import 'package:somlocal/services/review_service.dart';
 
@@ -232,6 +233,7 @@ class _ComercPublicProfileScreenState extends State<ComercPublicProfileScreen> {
         timestamp: DateTime.now(),
         clientNom: clientData['nom'],
         clientCognoms: clientData['cognoms'],
+        clientPhotoUrl: clientData['foto_perfil_url'],
       );
 
       await ReviewService().addReview(review);
@@ -960,8 +962,17 @@ class _ComercPublicProfileScreenState extends State<ComercPublicProfileScreen> {
                                   padding: const EdgeInsets.only(top: 8),
                                   child: TextButton(
                                     onPressed: () {
-                                      // Scroll fins a la secció de ressenyes
-                                      // (podríem implementar navegació a una pantalla completa si cal)
+                                      Navigator.push(
+                                        context,
+                                        MaterialPageRoute(
+                                          builder: (_) =>
+                                              ComercPublicReviewsScreen(
+                                            comercioId: widget.comercioId ??
+                                                FirebaseAuth.instance
+                                                    .currentUser!.uid,
+                                          ),
+                                        ),
+                                      );
                                     },
                                     child: Text(
                                       'Veure totes les ressenyes (${snapshot.data!.length})',
@@ -1006,10 +1017,17 @@ class _ComercPublicProfileScreenState extends State<ComercPublicProfileScreen> {
                 CircleAvatar(
                   radius: 20,
                   backgroundColor: AppColors.primary.withValues(alpha: 0.2),
-                  child: const Icon(
-                    Icons.person,
-                    color: AppColors.primary,
-                  ),
+                  backgroundImage: review.clientPhotoUrl != null &&
+                          review.clientPhotoUrl!.isNotEmpty
+                      ? NetworkImage(review.clientPhotoUrl!)
+                      : null,
+                  child: review.clientPhotoUrl == null ||
+                          review.clientPhotoUrl!.isEmpty
+                      ? const Icon(
+                          Icons.person,
+                          color: AppColors.primary,
+                        )
+                      : null,
                 ),
                 const SizedBox(width: 12),
                 Expanded(

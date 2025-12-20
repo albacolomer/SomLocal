@@ -24,21 +24,49 @@ class ComercRatingWidget extends StatelessWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        // 5 estrellas
-        for (int i = 0; i < 5; i++)
-          Icon(
-            Icons.star,
-            color: AppColors.primary,
-            size: 40,
-          ),
+        // Estrelles amb partials
+        ...List.generate(5, (index) {
+          if (index < rating!.floor()) {
+            return const Icon(
+              Icons.star,
+              color: AppColors.primary,
+              size: 40,
+            );
+          } else if (index < rating!) {
+            return const Icon(
+              Icons.star_half,
+              color: AppColors.primary,
+              size: 40,
+            );
+          } else {
+            return const Icon(
+              Icons.star_border,
+              color: AppColors.primary,
+              size: 40,
+            );
+          }
+        }),
         const SizedBox(width: 12),
-        // Número
-        Text(
-          rating!.toStringAsFixed(1),
-          style: TextStyle(
-            fontSize: 40,
-            fontWeight: FontWeight.bold,
-            color: AppColors.primary,
+        // Número i /5 junts
+        RichText(
+          text: TextSpan(
+            children: [
+              TextSpan(
+                text: rating!.toStringAsFixed(1),
+                style: const TextStyle(
+                  fontSize: 40,
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.primary,
+                ),
+              ),
+              const TextSpan(
+                text: '/5',
+                style: TextStyle(
+                  fontSize: 20,
+                  color: AppColors.primary,
+                ),
+              ),
+            ],
           ),
         ),
       ],

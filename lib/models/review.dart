@@ -9,6 +9,7 @@ class Review {
   final DateTime timestamp;
   final String clientNom;
   final String clientCognoms;
+  final String? clientPhotoUrl;
 
   Review({
     required this.id,
@@ -19,6 +20,7 @@ class Review {
     required this.timestamp,
     required this.clientNom,
     required this.clientCognoms,
+    this.clientPhotoUrl,
   });
 
   factory Review.fromFirestore(String id, Map<String, dynamic> data) {
@@ -31,6 +33,7 @@ class Review {
       timestamp: (data['timestamp'] as Timestamp).toDate(),
       clientNom: data['clientNom'] as String,
       clientCognoms: data['clientCognoms'] as String,
+      clientPhotoUrl: data['clientPhotoUrl'] as String?,
     );
   }
 
@@ -43,6 +46,7 @@ class Review {
       'timestamp': Timestamp.fromDate(timestamp),
       'clientNom': clientNom,
       'clientCognoms': clientCognoms,
+      'clientPhotoUrl': clientPhotoUrl,
     };
   }
 }

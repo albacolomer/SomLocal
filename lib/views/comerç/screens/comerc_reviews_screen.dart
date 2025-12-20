@@ -130,17 +130,26 @@ class _ComercReviewsScreenState extends State<ComercReviewsScreen> {
                 ),
                 child: Column(
                   children: [
-                    Text(
-                      _averageRating!.toStringAsFixed(1),
-                      style: const TextStyle(
-                        fontSize: 48,
-                        fontWeight: FontWeight.bold,
-                        color: AppColors.primary,
+                    RichText(
+                      text: TextSpan(
+                        children: [
+                          TextSpan(
+                            text: _averageRating!.toStringAsFixed(1),
+                            style: const TextStyle(
+                              fontSize: 48,
+                              fontWeight: FontWeight.bold,
+                              color: AppColors.primary,
+                            ),
+                          ),
+                          const TextSpan(
+                            text: '/5',
+                            style: TextStyle(
+                              fontSize: 24,
+                              color: AppColors.primary,
+                            ),
+                          ),
+                        ],
                       ),
-                    ),
-                    const Text(
-                      '/5',
-                      style: TextStyle(fontSize: 18),
                     ),
                     const SizedBox(height: 8),
                     Row(
@@ -295,10 +304,17 @@ class _ComercReviewsScreenState extends State<ComercReviewsScreen> {
                 CircleAvatar(
                   radius: 20,
                   backgroundColor: AppColors.primary.withValues(alpha: 0.2),
-                  child: const Icon(
-                    Icons.person,
-                    color: AppColors.primary,
-                  ),
+                  backgroundImage: review.clientPhotoUrl != null &&
+                          review.clientPhotoUrl!.isNotEmpty
+                      ? NetworkImage(review.clientPhotoUrl!)
+                      : null,
+                  child: review.clientPhotoUrl == null ||
+                          review.clientPhotoUrl!.isEmpty
+                      ? const Icon(
+                          Icons.person,
+                          color: AppColors.primary,
+                        )
+                      : null,
                 ),
                 const SizedBox(width: 12),
                 Expanded(

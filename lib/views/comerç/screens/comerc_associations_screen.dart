@@ -1,15 +1,460 @@
 import 'package:flutter/material.dart';
-import 'package:somlocal/utils/styles.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:somlocal/utils/colors.dart';
+import 'package:somlocal/utils/constants.dart';
+import 'package:somlocal/services/adhesion_service.dart';
+import 'package:somlocal/views/comerç/screens/comerc_my_associations_screen.dart';
+import 'package:somlocal/views/comerç/widgets/comerc_menu_button.dart';
 
-class ComercAssociationsScreen extends StatelessWidget {
+class ComercAssociationsScreen extends StatefulWidget {
   const ComercAssociationsScreen({super.key});
 
   @override
+  State<ComercAssociationsScreen> createState() =>
+      _ComercAssociationsScreenState();
+}
+
+class _ComercAssociationsScreenState extends State<ComercAssociationsScreen> {
+  final AdhesionService _adhesionService = AdhesionService();
+
+  List<Map<String, dynamic>> _allAssociacions = [];
+  List<Map<String, dynamic>> _filteredAssociacions = [];
+  Set<String> _adheredAssociacioIds = {};
+  bool _loading = true;
+  String _searchQuery = '';
+  String? _selectedMunicipi;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadData();
+  }
+
+  Future<void> _loadData() async {
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null) {
+      setState(() => _loading = false);
+      return;
+    }
+
+    try {
+      // 1. Get all association IDs this commerce has any adhesion with
+      _adheredAssociacioIds =
+          await _adhesionService.getComercioAssociacioIds(user.uid);
+
+      // 2. Get all associations
+      final snapshot =
+          await FirebaseFirestore.instance.collection('associacions').get();
+
+      // 3. Filter out already adhered associations
+      final associacions = snapshot.docs
+          .where((doc) => !_adheredAssociacioIds.contains(doc.id))
+          .map((doc) => {'id': doc.id, ...doc.data()})
+          .toList();
+
+      if (mounted) {
+        setState(() {
+          _allAssociacions = associacions;
+          _filteredAssociacions = associacions;
+          _loading = false;
+        });
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() => _loading = false);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Error carregant associacions: $e'),
+            backgroundColor: AppColors.error,
+          ),
+        );
+      }
+    }
+  }
+
+  void _filterAssociacions() {
+    setState(() {
+      _filteredAssociacions = _allAssociacions.where((assoc) {
+        final matchesSearch = _searchQuery.isEmpty ||
+            assoc['nom']
+                .toString()
+                .toLowerCase()
+                .contains(_searchQuery.toLowerCase());
+        final matchesMunicipi = _selectedMunicipi == null ||
+            assoc['municipi'] == _selectedMunicipi;
+        return matchesSearch && matchesMunicipi;
+      }).toList();
+    });
+  }
+
+  Future<void> _requestAdhesion(Map<String, dynamic> associacioData) async {
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null) return;
+
+    try {
+      // Get commerce data
+      final comercioDoc = await FirebaseFirestore.instance
+          .collection('comercos')
+          .doc(user.uid)
+          .get();
+
+      if (!comercioDoc.exists) {
+        throw Exception('Dades del comerç no trobades');
+      }
+
+      final comercioData = comercioDoc.data()!;
+
+      // Request adhesion
+      await _adhesionService.requestAdhesionFromComerce(
+        user.uid,
+        comercioData,
+        associacioData['id'],
+        associacioData,
+      );
+
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Sol·licitud enviada correctament'),
+            backgroundColor: AppColors.primary,
+          ),
+        );
+
+        // Reload to remove from list
+        _loadData();
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Error: $e'),
+            backgroundColor: AppColors.error,
+          ),
+        );
+      }
+    }
+  }
+
+  void _showMunicipiFilter() {
+    // Get unique municipis
+    final municipis = _allAssociacions
+        .map((a) => a['municipi'] as String?)
+        .whereType<String>()
+        .toSet()
+        .toList()
+      ..sort();
+
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Filtrar per municipi'),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _buildMunicipiOption(null, 'Tots els municipis'),
+              const Divider(),
+              ...municipis.map((m) => _buildMunicipiOption(m, m)),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Tancar'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildMunicipiOption(String? municipi, String label) {
+    final isSelected = _selectedMunicipi == municipi;
+    return ListTile(
+      title: Text(label),
+      trailing: isSelected
+          ? const Icon(Icons.check, color: AppColors.primary)
+          : null,
+      onTap: () {
+        setState(() {
+          _selectedMunicipi = municipi;
+        });
+        _filterAssociacions();
+        Navigator.pop(context);
+      },
+    );
+  }
+
+  @override
   Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      body: Column(
+        children: [
+          const SizedBox(height: AppConstants.paddingLarge),
+
+          // Title
+          const Text(
+            'ASSOCIACIONS',
+            style: TextStyle(
+              fontSize: 24,
+              fontWeight: FontWeight.bold,
+              color: AppColors.textPrimary,
+            ),
+          ),
+
+          const SizedBox(height: AppConstants.paddingMedium),
+
+          // "LES MEVES ASSOCIACIONS" button
+          Padding(
+            padding: const EdgeInsets.symmetric(
+                horizontal: AppConstants.paddingLarge),
+            child: ComercMenuButton(
+              text: 'LES MEVES ASSOCIACIONS',
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => const ComercMyAssociationsScreen(),
+                  ),
+                ).then((_) => _loadData()); // Reload on return
+              },
+            ),
+          ),
+
+          const SizedBox(height: AppConstants.paddingMedium),
+
+          // Filters
+          Padding(
+            padding: const EdgeInsets.symmetric(
+                horizontal: AppConstants.paddingLarge),
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: [
+                  _buildFilterChip('Filtres', false, () {}),
+                  const SizedBox(width: 8),
+                  _buildFilterChip(
+                    'Municipis',
+                    _selectedMunicipi != null,
+                    _showMunicipiFilter,
+                  ),
+                ],
+              ),
+            ),
+          ),
+
+          const SizedBox(height: AppConstants.paddingMedium),
+
+          // Search bar
+          Padding(
+            padding: const EdgeInsets.symmetric(
+                horizontal: AppConstants.paddingLarge),
+            child: TextField(
+              decoration: InputDecoration(
+                hintText: 'Cercar associació...',
+                prefixIcon: const Icon(Icons.search),
+                filled: true,
+                fillColor: AppColors.widgetSecondary,
+                border: OutlineInputBorder(
+                  borderRadius:
+                      BorderRadius.circular(AppConstants.borderRadiusMedium),
+                  borderSide: BorderSide.none,
+                ),
+              ),
+              onChanged: (value) {
+                setState(() {
+                  _searchQuery = value;
+                });
+                _filterAssociacions();
+              },
+            ),
+          ),
+
+          const SizedBox(height: AppConstants.paddingMedium),
+
+          // List of non-adhered associations
+          Expanded(
+            child: _loading
+                ? const Center(
+                    child:
+                        CircularProgressIndicator(color: AppColors.primary),
+                  )
+                : _filteredAssociacions.isEmpty
+                    ? _buildEmptyState()
+                    : ListView.builder(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppConstants.paddingMedium,
+                        ),
+                        itemCount: _filteredAssociacions.length,
+                        itemBuilder: (context, index) {
+                          final associacio = _filteredAssociacions[index];
+                          return _buildAssociacioCard(associacio);
+                        },
+                      ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildAssociacioCard(Map<String, dynamic> associacio) {
+    final logoUrl = associacio['logo_url'] as String?;
+    final nom = associacio['nom'] as String? ?? 'Sense nom';
+    final municipi = associacio['municipi'] as String? ?? '';
+
+    return Card(
+      margin: const EdgeInsets.symmetric(
+        horizontal: AppConstants.paddingMedium,
+        vertical: AppConstants.paddingSmall,
+      ),
+      elevation: 2,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppConstants.borderRadiusMedium),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(AppConstants.paddingMedium),
+        child: Row(
+          children: [
+            // Logo
+            Container(
+              width: 80,
+              height: 80,
+              decoration: BoxDecoration(
+                color: AppColors.primary.withValues(alpha: 0.1),
+                borderRadius:
+                    BorderRadius.circular(AppConstants.borderRadiusSmall),
+                image: logoUrl != null && logoUrl.isNotEmpty
+                    ? DecorationImage(
+                        image: NetworkImage(logoUrl),
+                        fit: BoxFit.cover,
+                      )
+                    : null,
+              ),
+              child: logoUrl == null || logoUrl.isEmpty
+                  ? Icon(
+                      Icons.business,
+                      size: 40,
+                      color: AppColors.primary.withValues(alpha: 0.5),
+                    )
+                  : null,
+            ),
+
+            const SizedBox(width: AppConstants.paddingMedium),
+
+            // Name and municipi
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    nom,
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.textPrimary,
+                    ),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  const SizedBox(height: 4),
+                  Row(
+                    children: [
+                      const Icon(
+                        Icons.location_on,
+                        size: 14,
+                        color: AppColors.primary,
+                      ),
+                      const SizedBox(width: 4),
+                      Expanded(
+                        child: Text(
+                          municipi,
+                          style: TextStyle(
+                            fontSize: 14,
+                            color: AppColors.textPrimary.withValues(alpha: 0.7),
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+
+            const SizedBox(width: 8),
+
+            // Request button
+            ElevatedButton(
+              onPressed: () => _requestAdhesion(associacio),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.primary,
+                foregroundColor: AppColors.white,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 8,
+                ),
+              ),
+              child: const Text(
+                'Sol·licitar\nadhesió',
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 12),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildFilterChip(String label, bool isSelected, VoidCallback onTap) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        decoration: BoxDecoration(
+          color: isSelected ? AppColors.primary : AppColors.widgetSecondary,
+          borderRadius: BorderRadius.circular(20),
+        ),
+        child: Text(
+          label,
+          style: TextStyle(
+            color: isSelected ? AppColors.white : AppColors.textPrimary,
+            fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildEmptyState() {
     return Center(
-      child: Text(
-        "Consultar associacions",
-        style: AppTextStyles.title,
+      child: Padding(
+        padding: const EdgeInsets.all(AppConstants.paddingLarge),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(
+              Icons.search_off,
+              size: 80,
+              color: AppColors.primary.withValues(alpha: 0.3),
+            ),
+            const SizedBox(height: 24),
+            Text(
+              _searchQuery.isEmpty && _selectedMunicipi == null
+                  ? 'No hi ha associacions disponibles'
+                  : 'No s\'han trobat associacions',
+              style: const TextStyle(
+                fontSize: 18,
+                color: AppColors.textPrimary,
+                fontWeight: FontWeight.w500,
+              ),
+              textAlign: TextAlign.center,
+            ),
+          ],
+        ),
       ),
     );
   }

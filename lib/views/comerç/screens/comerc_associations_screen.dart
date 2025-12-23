@@ -5,6 +5,7 @@ import 'package:somlocal/utils/colors.dart';
 import 'package:somlocal/utils/constants.dart';
 import 'package:somlocal/services/adhesion_service.dart';
 import 'package:somlocal/views/comerç/screens/comerc_my_associations_screen.dart';
+import 'package:somlocal/views/associacio/screens/associacio_public_profile_screen.dart';
 import 'package:somlocal/views/comerç/widgets/comerc_menu_button.dart';
 
 class ComercAssociationsScreen extends StatefulWidget {
@@ -20,7 +21,7 @@ class _ComercAssociationsScreenState extends State<ComercAssociationsScreen> {
 
   List<Map<String, dynamic>> _allAssociacions = [];
   List<Map<String, dynamic>> _filteredAssociacions = [];
-  Set<String> _adheredAssociacioIds = {};
+  Map<String, String> _adhesionStatuses = {}; // Mapa d'estats d'adhesió
   bool _loading = true;
   String _searchQuery = '';
   String? _selectedMunicipi;
@@ -39,24 +40,39 @@ class _ComercAssociationsScreenState extends State<ComercAssociationsScreen> {
     }
 
     try {
-      // 1. Get all association IDs this commerce has any adhesion with
-      _adheredAssociacioIds =
+      // 1. Get ONLY approved association IDs (filter out from main list)
+      final approvedAssociacioIds =
+          await _adhesionService.getComercioApprovedAssociacioIds(user.uid);
+
+      // 2. Get ALL association IDs with any adhesion (to check status)
+      final allAdhesionAssociacioIds =
           await _adhesionService.getComercioAssociacioIds(user.uid);
 
-      // 2. Get all associations
+      // 3. Get all associations from Firestore
       final snapshot =
           await FirebaseFirestore.instance.collection('associacions').get();
 
-      // 3. Filter out already adhered associations
+      // 4. Filter out ONLY approved associations
       final associacions = snapshot.docs
-          .where((doc) => !_adheredAssociacioIds.contains(doc.id))
+          .where((doc) => !approvedAssociacioIds.contains(doc.id))
           .map((doc) => {'id': doc.id, ...doc.data()})
           .toList();
+
+      // 5. Load adhesion statuses for associations with pending/rejected status
+      final Map<String, String> statuses = {};
+      for (final assocId in allAdhesionAssociacioIds) {
+        final status =
+            await _adhesionService.getAdhesionStatus(user.uid, assocId);
+        if (status != null) {
+          statuses[assocId] = status;
+        }
+      }
 
       if (mounted) {
         setState(() {
           _allAssociacions = associacions;
           _filteredAssociacions = associacions;
+          _adhesionStatuses = statuses;
           _loading = false;
         });
       }
@@ -121,7 +137,7 @@ class _ComercAssociationsScreenState extends State<ComercAssociationsScreen> {
           ),
         );
 
-        // Reload to remove from list
+        // Reload to update button status (not to remove card)
         _loadData();
       }
     } catch (e) {
@@ -303,6 +319,37 @@ class _ComercAssociationsScreenState extends State<ComercAssociationsScreen> {
     final logoUrl = associacio['logo_url'] as String?;
     final nom = associacio['nom'] as String? ?? 'Sense nom';
     final municipi = associacio['municipi'] as String? ?? '';
+    final assocId = associacio['id'] as String;
+    final adhesionStatus = _adhesionStatuses[assocId];
+
+    // Determinar text i estat del botó
+    String buttonText;
+    bool buttonEnabled;
+    Color buttonColor;
+    VoidCallback? onPressed;
+
+    if (adhesionStatus == null || adhesionStatus == 'rejected') {
+      buttonText = 'Sol·licitar\nadhesió';
+      buttonEnabled = true;
+      buttonColor = AppColors.primary;
+      onPressed = () => _requestAdhesion(associacio);
+    } else if (adhesionStatus == 'pending_from_comerc') {
+      buttonText = 'Sol·licitud\nenviada';
+      buttonEnabled = false;
+      buttonColor = AppColors.widgetSecondary;
+      onPressed = null;
+    } else if (adhesionStatus == 'pending_from_associacio') {
+      buttonText = 'Acceptar\nsol·licitud';
+      buttonEnabled = true;
+      buttonColor = AppColors.primary;
+      onPressed = () => _navigateToMyAssociations();
+    } else {
+      // approved - no hauria d'aparèixer aquí
+      buttonText = 'Adherit';
+      buttonEnabled = false;
+      buttonColor = AppColors.primary.withValues(alpha: 0.3);
+      onPressed = null;
+    }
 
     return Card(
       margin: const EdgeInsets.symmetric(
@@ -313,100 +360,127 @@ class _ComercAssociationsScreenState extends State<ComercAssociationsScreen> {
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppConstants.borderRadiusMedium),
       ),
-      child: Padding(
-        padding: const EdgeInsets.all(AppConstants.paddingMedium),
-        child: Row(
-          children: [
-            // Logo
-            Container(
-              width: 80,
-              height: 80,
-              decoration: BoxDecoration(
-                color: AppColors.primary.withValues(alpha: 0.1),
-                borderRadius:
-                    BorderRadius.circular(AppConstants.borderRadiusSmall),
-                image: logoUrl != null && logoUrl.isNotEmpty
-                    ? DecorationImage(
-                        image: NetworkImage(logoUrl),
-                        fit: BoxFit.cover,
+      child: InkWell(
+        onTap: () => _navigateToPublicProfile(assocId),
+        borderRadius: BorderRadius.circular(AppConstants.borderRadiusMedium),
+        child: Padding(
+          padding: const EdgeInsets.all(AppConstants.paddingMedium),
+          child: Row(
+            children: [
+              // Logo
+              Container(
+                width: 80,
+                height: 80,
+                decoration: BoxDecoration(
+                  color: AppColors.primary.withValues(alpha: 0.1),
+                  borderRadius:
+                      BorderRadius.circular(AppConstants.borderRadiusSmall),
+                  image: logoUrl != null && logoUrl.isNotEmpty
+                      ? DecorationImage(
+                          image: NetworkImage(logoUrl),
+                          fit: BoxFit.cover,
+                        )
+                      : null,
+                ),
+                child: logoUrl == null || logoUrl.isEmpty
+                    ? Icon(
+                        Icons.business,
+                        size: 40,
+                        color: AppColors.primary.withValues(alpha: 0.5),
                       )
                     : null,
               ),
-              child: logoUrl == null || logoUrl.isEmpty
-                  ? Icon(
-                      Icons.business,
-                      size: 40,
-                      color: AppColors.primary.withValues(alpha: 0.5),
-                    )
-                  : null,
-            ),
 
-            const SizedBox(width: AppConstants.paddingMedium),
+              const SizedBox(width: AppConstants.paddingMedium),
 
-            // Name and municipi
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    nom,
-                    style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.textPrimary,
+              // Name and municipi
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      nom,
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.textPrimary,
+                      ),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
                     ),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  const SizedBox(height: 4),
-                  Row(
-                    children: [
-                      const Icon(
-                        Icons.location_on,
-                        size: 14,
-                        color: AppColors.primary,
-                      ),
-                      const SizedBox(width: 4),
-                      Expanded(
-                        child: Text(
-                          municipi,
-                          style: TextStyle(
-                            fontSize: 14,
-                            color: AppColors.textPrimary.withValues(alpha: 0.7),
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
+                    const SizedBox(height: 4),
+                    Row(
+                      children: [
+                        const Icon(
+                          Icons.location_on,
+                          size: 14,
+                          color: AppColors.primary,
                         ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-
-            const SizedBox(width: 8),
-
-            // Request button
-            ElevatedButton(
-              onPressed: () => _requestAdhesion(associacio),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primary,
-                foregroundColor: AppColors.white,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 8,
+                        const SizedBox(width: 4),
+                        Expanded(
+                          child: Text(
+                            municipi,
+                            style: TextStyle(
+                              fontSize: 14,
+                              color:
+                                  AppColors.textPrimary.withValues(alpha: 0.7),
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
                 ),
               ),
-              child: const Text(
-                'Sol·licitar\nadhesió',
-                textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 12),
+
+              const SizedBox(width: 8),
+
+              // Dynamic button based on status
+              ElevatedButton(
+                onPressed: buttonEnabled ? onPressed : null,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: buttonColor,
+                  foregroundColor: buttonEnabled
+                      ? AppColors.white
+                      : AppColors.textPrimary.withValues(alpha: 0.5),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 8,
+                  ),
+                ),
+                child: Text(
+                  buttonText,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(fontSize: 12),
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
+  }
+
+  void _navigateToPublicProfile(String associacioId) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => AssociacioPublicProfileScreen(
+          associacioId: associacioId,
+        ),
+      ),
+    ).then((_) => _loadData());
+  }
+
+  void _navigateToMyAssociations() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => const ComercMyAssociationsScreen(),
+      ),
+    ).then((_) => _loadData());
   }
 
   Widget _buildFilterChip(String label, bool isSelected, VoidCallback onTap) {

@@ -6,6 +6,62 @@ class AdhesionService {
 
   // ============ CREATE REQUESTS ============
 
+  /// Generic method to request adhesion with named parameters
+  Future<void> requestAdhesion({
+    required String comercioId,
+    required String associacioId,
+    required String comercioNom,
+    required String comercioCategoria,
+    String? comercioLogoUrl,
+    String? comercioAdreca,
+    required String associacioNom,
+    required String associacioCategoria,
+    String? associacioLogoUrl,
+    String? associacioMunicipi,
+  }) async {
+    // Check for existing adhesion (any status)
+    final existing = await _getExistingAdhesion(comercioId, associacioId);
+
+    if (existing != null) {
+      // If approved, don't allow re-request
+      if (existing.isApproved) {
+        throw Exception('Ja esteu adherits');
+      }
+      // If pending from association, auto-approve (both wanted to join)
+      if (existing.status == 'pending_from_associacio') {
+        await approveAdhesion(existing.id);
+        return;
+      }
+      // If rejected or pending from commerce, overwrite with new request
+      await _firestore.collection('adhesions').doc(existing.id).update({
+        'status': 'pending_from_comerc',
+        'initiatedBy': 'comerc',
+        'requestDate': Timestamp.now(),
+        'responseDate': null,
+      });
+      return;
+    }
+
+    // Create new adhesion request
+    final adhesion = Adhesion(
+      id: '', // Will be set by Firestore
+      comercioId: comercioId,
+      associacioId: associacioId,
+      status: 'pending_from_comerc',
+      initiatedBy: 'comerc',
+      requestDate: DateTime.now(),
+      comercioNom: comercioNom,
+      comercioCategoria: comercioCategoria,
+      comercioLogoUrl: comercioLogoUrl,
+      comercioAdreca: comercioAdreca ?? '',
+      associacioNom: associacioNom,
+      associacioMunicipi: associacioMunicipi ?? '',
+      associacioLogoUrl: associacioLogoUrl,
+    );
+
+    await _firestore.collection('adhesions').add(adhesion.toFirestore());
+  }
+
   /// Commerce requests to join association
   Future<void> requestAdhesionFromComerce(
     String comercioId,
@@ -222,5 +278,40 @@ class AdhesionService {
     return snapshot.docs
         .map((doc) => doc.data()['comercioId'] as String)
         .toSet();
+  }
+
+  /// Get ONLY approved association IDs for a commerce
+  Future<Set<String>> getComercioApprovedAssociacioIds(
+      String comercioId) async {
+    final snapshot = await _firestore
+        .collection('adhesions')
+        .where('comercioId', isEqualTo: comercioId)
+        .where('status', isEqualTo: 'approved')
+        .get();
+
+    return snapshot.docs
+        .map((doc) => doc.data()['associacioId'] as String)
+        .toSet();
+  }
+
+  /// Get ONLY approved commerce IDs for an association
+  Future<Set<String>> getAssociacioApprovedComercioIds(
+      String associacioId) async {
+    final snapshot = await _firestore
+        .collection('adhesions')
+        .where('associacioId', isEqualTo: associacioId)
+        .where('status', isEqualTo: 'approved')
+        .get();
+
+    return snapshot.docs
+        .map((doc) => doc.data()['comercioId'] as String)
+        .toSet();
+  }
+
+  /// Get adhesion status between commerce and association
+  Future<String?> getAdhesionStatus(
+      String comercioId, String associacioId) async {
+    final existing = await _getExistingAdhesion(comercioId, associacioId);
+    return existing?.status;
   }
 }

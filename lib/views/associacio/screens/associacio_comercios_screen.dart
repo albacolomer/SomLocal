@@ -5,6 +5,7 @@ import 'package:somlocal/utils/colors.dart';
 import 'package:somlocal/utils/constants.dart';
 import 'package:somlocal/services/adhesion_service.dart';
 import 'package:somlocal/views/associacio/screens/associacio_my_comercios_screen.dart';
+import 'package:somlocal/views/comerç/screens/comerc_public_profile_screen.dart';
 import 'package:somlocal/views/comerç/widgets/comerc_menu_button.dart';
 
 class AssociacioComerciosScreen extends StatefulWidget {
@@ -20,7 +21,7 @@ class _AssociacioComerciosScreenState extends State<AssociacioComerciosScreen> {
 
   List<Map<String, dynamic>> _allComercios = [];
   List<Map<String, dynamic>> _filteredComercios = [];
-  Set<String> _adheredComercioIds = {};
+  Map<String, String> _adhesionStatuses = {}; // Mapa d'estats d'adhesió
   bool _loading = true;
   String _searchQuery = '';
   String? _selectedCategory;
@@ -52,24 +53,39 @@ class _AssociacioComerciosScreenState extends State<AssociacioComerciosScreen> {
     }
 
     try {
-      // Get commerce IDs with any adhesion
-      _adheredComercioIds =
+      // 1. Get ONLY approved commerce IDs (filter out from main list)
+      final approvedComercioIds =
+          await _adhesionService.getAssociacioApprovedComercioIds(user.uid);
+
+      // 2. Get ALL commerce IDs with any adhesion (to check status)
+      final allAdhesionComercioIds =
           await _adhesionService.getAssociacioComercioIds(user.uid);
 
-      // Get all commerces
+      // 3. Get all commerces from Firestore
       final snapshot =
           await FirebaseFirestore.instance.collection('comercos').get();
 
-      // Filter out adhered
+      // 4. Filter out ONLY approved commerces
       final comercios = snapshot.docs
-          .where((doc) => !_adheredComercioIds.contains(doc.id))
+          .where((doc) => !approvedComercioIds.contains(doc.id))
           .map((doc) => {'id': doc.id, ...doc.data()})
           .toList();
+
+      // 5. Load adhesion statuses for commerces with pending/rejected status
+      final Map<String, String> statuses = {};
+      for (final comercioId in allAdhesionComercioIds) {
+        final status =
+            await _adhesionService.getAdhesionStatus(comercioId, user.uid);
+        if (status != null) {
+          statuses[comercioId] = status;
+        }
+      }
 
       if (mounted) {
         setState(() {
           _allComercios = comercios;
           _filteredComercios = comercios;
+          _adhesionStatuses = statuses;
           _loading = false;
         });
       }
@@ -300,6 +316,37 @@ class _AssociacioComerciosScreenState extends State<AssociacioComerciosScreen> {
     final logoUrl = comercio['logo_url'] as String?;
     final nom = comercio['nom'] as String? ?? 'Sense nom';
     final adreca = comercio['adreca'] as String? ?? '';
+    final comercioId = comercio['id'] as String;
+    final adhesionStatus = _adhesionStatuses[comercioId];
+
+    // Determinar text i estat del botó
+    String buttonText;
+    bool buttonEnabled;
+    Color buttonColor;
+    VoidCallback? onPressed;
+
+    if (adhesionStatus == null || adhesionStatus == 'rejected') {
+      buttonText = 'Sol·licitar\nadhesió';
+      buttonEnabled = true;
+      buttonColor = AppColors.primary;
+      onPressed = () => _requestAdhesion(comercio);
+    } else if (adhesionStatus == 'pending_from_associacio') {
+      buttonText = 'Sol·licitud\nenviada';
+      buttonEnabled = false;
+      buttonColor = AppColors.widgetSecondary;
+      onPressed = null;
+    } else if (adhesionStatus == 'pending_from_comerc') {
+      buttonText = 'Acceptar\nsol·licitud';
+      buttonEnabled = true;
+      buttonColor = AppColors.primary;
+      onPressed = () => _navigateToMyComercios();
+    } else {
+      // approved - no hauria d'aparèixer aquí
+      buttonText = 'Adherit';
+      buttonEnabled = false;
+      buttonColor = AppColors.primary.withValues(alpha: 0.3);
+      onPressed = null;
+    }
 
     return Card(
       margin: const EdgeInsets.symmetric(
@@ -310,97 +357,124 @@ class _AssociacioComerciosScreenState extends State<AssociacioComerciosScreen> {
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppConstants.borderRadiusMedium),
       ),
-      child: Padding(
-        padding: const EdgeInsets.all(AppConstants.paddingMedium),
-        child: Row(
-          children: [
-            Container(
-              width: 80,
-              height: 80,
-              decoration: BoxDecoration(
-                color: AppColors.primary.withValues(alpha: 0.1),
-                borderRadius:
-                    BorderRadius.circular(AppConstants.borderRadiusSmall),
-                image: logoUrl != null && logoUrl.isNotEmpty
-                    ? DecorationImage(
-                        image: NetworkImage(logoUrl),
-                        fit: BoxFit.cover,
+      child: InkWell(
+        onTap: () => _navigateToPublicProfile(comercioId),
+        borderRadius: BorderRadius.circular(AppConstants.borderRadiusMedium),
+        child: Padding(
+          padding: const EdgeInsets.all(AppConstants.paddingMedium),
+          child: Row(
+            children: [
+              Container(
+                width: 80,
+                height: 80,
+                decoration: BoxDecoration(
+                  color: AppColors.primary.withValues(alpha: 0.1),
+                  borderRadius:
+                      BorderRadius.circular(AppConstants.borderRadiusSmall),
+                  image: logoUrl != null && logoUrl.isNotEmpty
+                      ? DecorationImage(
+                          image: NetworkImage(logoUrl),
+                          fit: BoxFit.cover,
+                        )
+                      : null,
+                ),
+                child: logoUrl == null || logoUrl.isEmpty
+                    ? Icon(
+                        Icons.store,
+                        size: 40,
+                        color: AppColors.primary.withValues(alpha: 0.5),
                       )
                     : null,
               ),
-              child: logoUrl == null || logoUrl.isEmpty
-                  ? Icon(
-                      Icons.store,
-                      size: 40,
-                      color: AppColors.primary.withValues(alpha: 0.5),
-                    )
-                  : null,
-            ),
 
-            const SizedBox(width: AppConstants.paddingMedium),
+              const SizedBox(width: AppConstants.paddingMedium),
 
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    nom,
-                    style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.textPrimary,
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      nom,
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.textPrimary,
+                      ),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
                     ),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  const SizedBox(height: 4),
-                  Row(
-                    children: [
-                      const Icon(
-                        Icons.location_on,
-                        size: 14,
-                        color: AppColors.primary,
-                      ),
-                      const SizedBox(width: 4),
-                      Expanded(
-                        child: Text(
-                          adreca,
-                          style: TextStyle(
-                            fontSize: 14,
-                            color: AppColors.textPrimary.withValues(alpha: 0.7),
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
+                    const SizedBox(height: 4),
+                    Row(
+                      children: [
+                        const Icon(
+                          Icons.location_on,
+                          size: 14,
+                          color: AppColors.primary,
                         ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-
-            const SizedBox(width: 8),
-
-            ElevatedButton(
-              onPressed: () => _requestAdhesion(comercio),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primary,
-                foregroundColor: AppColors.white,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 8,
+                        const SizedBox(width: 4),
+                        Expanded(
+                          child: Text(
+                            adreca,
+                            style: TextStyle(
+                              fontSize: 14,
+                              color:
+                                  AppColors.textPrimary.withValues(alpha: 0.7),
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
                 ),
               ),
-              child: const Text(
-                'Sol·licitar\nadhesió',
-                textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 12),
+
+              const SizedBox(width: 8),
+
+              ElevatedButton(
+                onPressed: buttonEnabled ? onPressed : null,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: buttonColor,
+                  foregroundColor: buttonEnabled
+                      ? AppColors.white
+                      : AppColors.textPrimary.withValues(alpha: 0.5),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 8,
+                  ),
+                ),
+                child: Text(
+                  buttonText,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(fontSize: 12),
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
+  }
+
+  void _navigateToPublicProfile(String comercioId) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => ComercPublicProfileScreen(
+          comercioId: comercioId,
+        ),
+      ),
+    ).then((_) => _loadData());
+  }
+
+  void _navigateToMyComercios() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => const AssociacioMyComerciosScreen(),
+      ),
+    ).then((_) => _loadData());
   }
 
   Widget _buildFilterChip(String label, bool isSelected, VoidCallback onTap) {

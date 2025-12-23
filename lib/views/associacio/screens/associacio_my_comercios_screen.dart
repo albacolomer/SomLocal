@@ -4,6 +4,7 @@ import 'package:somlocal/utils/colors.dart';
 import 'package:somlocal/utils/constants.dart';
 import 'package:somlocal/services/adhesion_service.dart';
 import 'package:somlocal/models/adhesion.dart';
+import 'package:somlocal/views/comerç/screens/comerc_public_profile_screen.dart';
 import 'package:intl/intl.dart';
 
 class AssociacioMyComerciosScreen extends StatefulWidget {
@@ -384,10 +385,22 @@ class _AssociacioMyComerciosScreenState
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppConstants.borderRadiusMedium),
       ),
-      child: Padding(
-        padding: const EdgeInsets.all(AppConstants.paddingMedium),
-        child: Row(
-          children: [
+      child: InkWell(
+        onTap: () {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (_) => ComercPublicProfileScreen(
+                comercioId: adhesion.comercioId,
+              ),
+            ),
+          );
+        },
+        borderRadius: BorderRadius.circular(AppConstants.borderRadiusMedium),
+        child: Padding(
+          padding: const EdgeInsets.all(AppConstants.paddingMedium),
+          child: Row(
+            children: [
             Container(
               width: 80,
               height: 80,
@@ -479,6 +492,7 @@ class _AssociacioMyComerciosScreenState
             ),
           ],
         ),
+      ),
       ),
     );
   }

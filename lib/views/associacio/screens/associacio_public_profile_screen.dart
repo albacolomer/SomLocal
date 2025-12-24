@@ -8,6 +8,7 @@ import 'package:somlocal/services/adhesion_service.dart';
 import 'package:somlocal/models/adhesion.dart';
 import 'package:somlocal/views/comerç/screens/comerc_public_profile_screen.dart';
 import 'package:somlocal/views/associacio/screens/associacio_linked_comercios_screen.dart';
+import 'package:somlocal/widgets/adhesion_request_dialog.dart';
 
 class AssociacioPublicProfileScreen extends StatefulWidget {
   final String associacioId;
@@ -103,9 +104,8 @@ class _AssociacioPublicProfileScreenState
       // Solicitar adhesión
       await _requestAdhesion();
     } else if (_adhesionStatus == 'pending_from_associacio') {
-      // Navegar a "Les meves associacions" para aceptar
-      Navigator.pop(context);
-      // TODO: Navegar a la pantalla de mis asociaciones
+      // Obrir diàleg directament
+      await _showAdhesionDialog();
     }
     // Si es 'pending_from_comerc' o 'approved', no hacer nada (botón deshabilitado)
   }
@@ -154,6 +154,35 @@ class _AssociacioPublicProfileScreenState
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Error enviant sol·licitud: $e'),
+            backgroundColor: AppColors.error,
+          ),
+        );
+      }
+    }
+  }
+
+  Future<void> _showAdhesionDialog() async {
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null || !_isComercio) return;
+
+    try {
+      final adhesion = await _adhesionService.getAdhesion(
+        user.uid,
+        widget.associacioId,
+      );
+
+      if (adhesion == null || !mounted) return;
+
+      await AdhesionRequestDialog.show(
+        context,
+        adhesion,
+        () => _loadData(),
+      );
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Error: $e'),
             backgroundColor: AppColors.error,
           ),
         );
@@ -223,9 +252,9 @@ class _AssociacioPublicProfileScreenState
       buttonColor = AppColors.widgetSecondary;
       onPressed = null;
     } else if (_adhesionStatus == 'pending_from_associacio') {
-      buttonText = 'Acceptar sol·licitud';
+      buttonText = 'Gestionar sol·licitud';
       buttonEnabled = true;
-      buttonColor = AppColors.primary;
+      buttonColor = Colors.green.withValues(alpha: 0.5);
       onPressed = _handleAdhesionAction;
     } else {
       // approved - COLOR VERD

@@ -177,6 +177,11 @@ class AdhesionService {
     });
   }
 
+  /// Delete an adhesion completely from Firestore
+  Future<void> deleteAdhesion(String adhesionId) async {
+    await _firestore.collection('adhesions').doc(adhesionId).delete();
+  }
+
   // ============ QUERY METHODS ============
 
   /// Get existing adhesion between commerce and association (any status)
@@ -313,5 +318,10 @@ class AdhesionService {
       String comercioId, String associacioId) async {
     final existing = await _getExistingAdhesion(comercioId, associacioId);
     return existing?.status;
+  }
+
+  /// Get adhesion object between commerce and association
+  Future<Adhesion?> getAdhesion(String comercioId, String associacioId) async {
+    return await _getExistingAdhesion(comercioId, associacioId);
   }
 }

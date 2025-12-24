@@ -8,7 +8,12 @@ import 'package:somlocal/views/comerç/screens/comerc_public_profile_screen.dart
 import 'package:intl/intl.dart';
 
 class AssociacioMyComerciosScreen extends StatefulWidget {
-  const AssociacioMyComerciosScreen({super.key});
+  final bool openPendingDialog;
+
+  const AssociacioMyComerciosScreen({
+    super.key,
+    this.openPendingDialog = false,
+  });
 
   @override
   State<AssociacioMyComerciosScreen> createState() =>
@@ -27,6 +32,15 @@ class _AssociacioMyComerciosScreenState
   void initState() {
     super.initState();
     _loadData();
+
+    // Obrir popup automàticament si s'ha sol·licitat
+    if (widget.openPendingDialog) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (_pendingRequests.isNotEmpty) {
+          _showPendingRequestsDialog();
+        }
+      });
+    }
   }
 
   Future<void> _loadData() async {
@@ -485,6 +499,14 @@ class _AssociacioMyComerciosScreenState
               ),
             ),
 
+            // Botó desadherir
+            IconButton(
+              icon: const Icon(Icons.link_off, size: 20),
+              color: AppColors.error,
+              onPressed: () => _showDeleteConfirmationDialog(adhesion),
+              tooltip: 'Desadherir',
+            ),
+
             Icon(
               Icons.arrow_forward_ios,
               size: 16,
@@ -495,6 +517,60 @@ class _AssociacioMyComerciosScreenState
       ),
       ),
     );
+  }
+
+  Future<void> _showDeleteConfirmationDialog(Adhesion adhesion) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Desadherir-se'),
+        content: Text(
+          'Estàs segur que vols desadherir-te de ${adhesion.comercioNom}?',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancel·lar'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            style: TextButton.styleFrom(foregroundColor: AppColors.error),
+            child: const Text('Desadherir'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed == true) {
+      await _deleteAdhesion(adhesion);
+    }
+  }
+
+  Future<void> _deleteAdhesion(Adhesion adhesion) async {
+    try {
+      await _adhesionService.deleteAdhesion(adhesion.id);
+
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Adhesió eliminada correctament'),
+            backgroundColor: AppColors.primary,
+          ),
+        );
+
+        // Recarregar dades
+        _loadData();
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Error eliminant adhesió: $e'),
+            backgroundColor: AppColors.error,
+          ),
+        );
+      }
+    }
   }
 
   Widget _buildEmptyState() {

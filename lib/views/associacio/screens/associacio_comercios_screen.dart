@@ -7,6 +7,7 @@ import 'package:somlocal/services/adhesion_service.dart';
 import 'package:somlocal/views/associacio/screens/associacio_my_comercios_screen.dart';
 import 'package:somlocal/views/comerç/screens/comerc_public_profile_screen.dart';
 import 'package:somlocal/views/comerç/widgets/comerc_menu_button.dart';
+import 'package:somlocal/widgets/adhesion_request_dialog.dart';
 
 class AssociacioComerciosScreen extends StatefulWidget {
   const AssociacioComerciosScreen({super.key});
@@ -336,10 +337,10 @@ class _AssociacioComerciosScreenState extends State<AssociacioComerciosScreen> {
       buttonColor = AppColors.widgetSecondary;
       onPressed = null;
     } else if (adhesionStatus == 'pending_from_comerc') {
-      buttonText = 'Acceptar\nsol·licitud';
+      buttonText = 'Gestionar\nsol·licitud';
       buttonEnabled = true;
-      buttonColor = AppColors.primary;
-      onPressed = () => _navigateToMyComercios();
+      buttonColor = Colors.green.withValues(alpha: 0.5);
+      onPressed = () => _showAdhesionDialog(comercioId);
     } else {
       // approved - no hauria d'aparèixer aquí
       buttonText = 'Adherit';
@@ -472,9 +473,41 @@ class _AssociacioComerciosScreenState extends State<AssociacioComerciosScreen> {
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (_) => const AssociacioMyComerciosScreen(),
+        builder: (_) => const AssociacioMyComerciosScreen(
+          openPendingDialog: true,
+        ),
       ),
     ).then((_) => _loadData());
+  }
+
+  Future<void> _showAdhesionDialog(String comercioId) async {
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null) return;
+
+    try {
+      final adhesion = await _adhesionService.getAdhesion(
+        comercioId,
+        user.uid,
+      );
+
+      if (adhesion == null || !mounted) return;
+
+      await AdhesionRequestDialog.show(
+        context,
+        adhesion,
+        () => _loadData(),
+        isComercioView: false,
+      );
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Error: $e'),
+            backgroundColor: AppColors.error,
+          ),
+        );
+      }
+    }
   }
 
   Widget _buildFilterChip(String label, bool isSelected, VoidCallback onTap) {

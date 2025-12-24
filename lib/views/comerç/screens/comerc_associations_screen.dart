@@ -207,19 +207,25 @@ class _ComercAssociationsScreenState extends State<ComercAssociationsScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
+      appBar: AppBar(
+        backgroundColor: AppColors.background,
+        elevation: 0,
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back, color: AppColors.textPrimary),
+          onPressed: () => Navigator.pop(context),
+        ),
+        title: const Text(
+          'ASSOCIACIONS',
+          style: TextStyle(
+            color: AppColors.textPrimary,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        centerTitle: true,
+      ),
       body: Column(
         children: [
-          const SizedBox(height: AppConstants.paddingLarge),
-
-          // Title
-          const Text(
-            'ASSOCIACIONS',
-            style: TextStyle(
-              fontSize: 24,
-              fontWeight: FontWeight.bold,
-              color: AppColors.textPrimary,
-            ),
-          ),
+          const SizedBox(height: AppConstants.paddingMedium),
 
           const SizedBox(height: AppConstants.paddingMedium),
 

@@ -10,7 +10,12 @@ import 'package:somlocal/views/comerç/widgets/comerc_menu_button.dart';
 import 'package:somlocal/widgets/adhesion_request_dialog.dart';
 
 class ComercAssociationsScreen extends StatefulWidget {
-  const ComercAssociationsScreen({super.key});
+  final bool showBackButton;
+
+  const ComercAssociationsScreen({
+    super.key,
+    this.showBackButton = false,
+  });
 
   @override
   State<ComercAssociationsScreen> createState() =>
@@ -210,10 +215,12 @@ class _ComercAssociationsScreenState extends State<ComercAssociationsScreen> {
       appBar: AppBar(
         backgroundColor: AppColors.background,
         elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: AppColors.textPrimary),
-          onPressed: () => Navigator.pop(context),
-        ),
+        leading: widget.showBackButton
+            ? IconButton(
+                icon: const Icon(Icons.arrow_back, color: AppColors.textPrimary),
+                onPressed: () => Navigator.pop(context),
+              )
+            : null,
         title: const Text(
           'ASSOCIACIONS',
           style: TextStyle(

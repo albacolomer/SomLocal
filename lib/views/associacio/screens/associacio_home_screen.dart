@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:intl/intl.dart';
 import 'package:somlocal/utils/colors.dart';
 import 'package:somlocal/utils/constants.dart';
 import 'package:somlocal/services/adhesion_service.dart';
@@ -20,7 +21,7 @@ class _AssociacioHomeScreenState extends State<AssociacioHomeScreen> {
   final AdhesionService _adhesionService = AdhesionService();
 
   List<Adhesion> _recentAdhesions = [];
-  int _pendingRequestsCount = 0;
+  List<Adhesion> _pendingRequests = [];
   bool _loading = true;
   String? _associacioNom;
 
@@ -67,7 +68,7 @@ class _AssociacioHomeScreenState extends State<AssociacioHomeScreen> {
         setState(() {
           _associacioNom = assocData?['nom'] ?? 'Associació';
           _recentAdhesions = recentAdhesions;
-          _pendingRequestsCount = pending.length;
+          _pendingRequests = pending;
           _loading = false;
         });
       }
@@ -85,14 +86,198 @@ class _AssociacioHomeScreenState extends State<AssociacioHomeScreen> {
   }
 
   void _showPendingRequestsDialog() {
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (_) => const AssociacioMyComerciosScreen(
-          openPendingDialog: true,
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Text('Sol·licituds pendents'),
+            Text(
+              ' (${_pendingRequests.length})',
+              style: const TextStyle(
+                fontSize: 18,
+                color: AppColors.primary,
+              ),
+            ),
+          ],
+        ),
+        content: SizedBox(
+          width: double.maxFinite,
+          child: _pendingRequests.isEmpty
+              ? const Padding(
+                  padding: EdgeInsets.all(20),
+                  child: Text(
+                    'No hi ha sol·licituds pendents',
+                    textAlign: TextAlign.center,
+                  ),
+                )
+              : ListView.builder(
+                  shrinkWrap: true,
+                  itemCount: _pendingRequests.length,
+                  itemBuilder: (context, index) {
+                    final request = _pendingRequests[index];
+                    return _buildPendingRequestCard(request);
+                  },
+                ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Tancar'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildPendingRequestCard(Adhesion request) {
+    final dateFormat = DateFormat('dd/MM/yyyy');
+
+    return Card(
+      margin: const EdgeInsets.only(bottom: 12),
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Container(
+                  width: 50,
+                  height: 50,
+                  decoration: BoxDecoration(
+                    color: AppColors.primary.withValues(alpha: 0.1),
+                    borderRadius: BorderRadius.circular(8),
+                    image: request.comercioLogoUrl != null
+                        ? DecorationImage(
+                            image: NetworkImage(request.comercioLogoUrl!),
+                            fit: BoxFit.cover,
+                          )
+                        : null,
+                  ),
+                  child: request.comercioLogoUrl == null
+                      ? Icon(
+                          Icons.store,
+                          color: AppColors.primary.withValues(alpha: 0.5),
+                        )
+                      : null,
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        request.comercioNom,
+                        style: const TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 16,
+                        ),
+                      ),
+                      Text(
+                        request.comercioAdreca,
+                        style: TextStyle(
+                          fontSize: 14,
+                          color: AppColors.textPrimary.withValues(alpha: 0.7),
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      Text(
+                        'Sol·licitat: ${dateFormat.format(request.requestDate)}',
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: AppColors.textPrimary.withValues(alpha: 0.5),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Expanded(
+                  child: ElevatedButton(
+                    onPressed: () => _acceptRequest(request),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.primary,
+                      foregroundColor: AppColors.white,
+                    ),
+                    child: const Text('Acceptar'),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: ElevatedButton(
+                    onPressed: () => _declineRequest(request),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.error,
+                      foregroundColor: AppColors.white,
+                    ),
+                    child: const Text('Rebutjar'),
+                  ),
+                ),
+              ],
+            ),
+          ],
         ),
       ),
-    ).then((_) => _loadData());
+    );
+  }
+
+  Future<void> _acceptRequest(Adhesion request) async {
+    try {
+      await _adhesionService.approveAdhesion(request.id);
+
+      if (mounted) {
+        Navigator.pop(context);
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Sol·licitud acceptada'),
+            backgroundColor: AppColors.primary,
+          ),
+        );
+        _loadData();
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Error: $e'),
+            backgroundColor: AppColors.error,
+          ),
+        );
+      }
+    }
+  }
+
+  Future<void> _declineRequest(Adhesion request) async {
+    try {
+      await _adhesionService.rejectAdhesion(request.id);
+
+      if (mounted) {
+        Navigator.pop(context);
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Sol·licitud rebutjada'),
+            backgroundColor: AppColors.error,
+          ),
+        );
+        _loadData();
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Error: $e'),
+            backgroundColor: AppColors.error,
+          ),
+        );
+      }
+    }
   }
 
   Widget _buildMainButtonsGrid() {
@@ -104,7 +289,7 @@ class _AssociacioHomeScreenState extends State<AssociacioHomeScreen> {
         physics: const NeverScrollableScrollPhysics(),
         mainAxisSpacing: AppConstants.paddingMedium,
         crossAxisSpacing: AppConstants.paddingMedium,
-        childAspectRatio: 1.0,
+        childAspectRatio: 1.2,  // Més petit (era 1.0)
         children: [
           _buildMainButton(
             icon: Icons.add_business,
@@ -113,7 +298,9 @@ class _AssociacioHomeScreenState extends State<AssociacioHomeScreen> {
               Navigator.push(
                 context,
                 MaterialPageRoute(
-                  builder: (_) => const AssociacioComerciosScreen(),
+                  builder: (_) => const AssociacioComerciosScreen(
+                    showBackButton: true,
+                  ),
                 ),
               ).then((_) => _loadData());
             },
@@ -140,7 +327,7 @@ class _AssociacioHomeScreenState extends State<AssociacioHomeScreen> {
             icon: Icons.mail,
             label: 'Sol·licituds',
             onTap: _showPendingRequestsDialog,
-            badge: _pendingRequestsCount > 0 ? _pendingRequestsCount : null,
+            badge: _pendingRequests.isNotEmpty ? _pendingRequests.length : null,
           ),
         ],
       ),
@@ -263,7 +450,9 @@ class _AssociacioHomeScreenState extends State<AssociacioHomeScreen> {
                   Navigator.push(
                     context,
                     MaterialPageRoute(
-                      builder: (_) => const AssociacioComerciosScreen(),
+                      builder: (_) => const AssociacioComerciosScreen(
+                        showBackButton: true,
+                      ),
                     ),
                   ).then((_) => _loadData());
                 },

@@ -8,6 +8,7 @@ import 'package:somlocal/services/adhesion_service.dart';
 import 'package:somlocal/models/adhesion.dart';
 import 'package:somlocal/views/associacio/screens/associacio_comercios_screen.dart';
 import 'package:somlocal/views/associacio/screens/associacio_my_comercios_screen.dart';
+import 'package:somlocal/views/associacio/screens/add_campaign_screen.dart';
 import 'package:somlocal/views/comerç/screens/comerc_public_profile_screen.dart';
 
 class AssociacioHomeScreen extends StatefulWidget {
@@ -308,8 +309,14 @@ class _AssociacioHomeScreenState extends State<AssociacioHomeScreen> {
           _buildMainButton(
             icon: Icons.campaign,
             label: 'Nova promo',
-            onTap: null,
-            isDisabled: true,
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => const AddCampaignScreen(),
+                ),
+              );
+            },
           ),
           _buildMainButton(
             icon: Icons.shopping_cart,

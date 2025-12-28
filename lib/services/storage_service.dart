@@ -72,4 +72,10 @@ class StorageService {
   /// Deletes a product image from Firebase Storage
   Future<void> deleteProductImage(String uid, String productId) async {
   }
+
+  /// Uploads a campaign banner to Cloudinary
+  /// Returns the download URL of the uploaded image
+  Future<String> uploadCampaignBanner(File file, String associacioId) async {
+    return _uploadToCloudinary(file);
+  }
 }

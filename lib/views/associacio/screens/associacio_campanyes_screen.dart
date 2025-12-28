@@ -1,15 +1,326 @@
 import 'package:flutter/material.dart';
-import 'package:somlocal/utils/styles.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:somlocal/models/campaign.dart';
+import 'package:somlocal/services/campaign_service.dart';
+import 'package:somlocal/utils/colors.dart';
+import 'package:somlocal/utils/constants.dart';
+import 'package:somlocal/views/associacio/screens/add_campaign_screen.dart';
+import 'package:intl/intl.dart';
 
-class AssociacioCampanyesScreen extends StatelessWidget {
+class AssociacioCampanyesScreen extends StatefulWidget {
   const AssociacioCampanyesScreen({super.key});
 
   @override
+  State<AssociacioCampanyesScreen> createState() =>
+      _AssociacioCampanyesScreenState();
+}
+
+class _AssociacioCampanyesScreenState
+    extends State<AssociacioCampanyesScreen> {
+  final CampaignService _campaignService = CampaignService();
+  List<Campaign> _campaigns = [];
+  bool _loading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadCampaigns();
+  }
+
+  Future<void> _loadCampaigns() async {
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null) {
+      setState(() => _loading = false);
+      return;
+    }
+
+    try {
+      final campaigns =
+          await _campaignService.getAssociacioCampaigns(user.uid);
+
+      if (mounted) {
+        setState(() {
+          _campaigns = campaigns;
+          _loading = false;
+        });
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() => _loading = false);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Error carregant campanyes: $e'),
+            backgroundColor: AppColors.error,
+          ),
+        );
+      }
+    }
+  }
+
+  Future<void> _deleteCampaign(String campaignId) async {
+    try {
+      await _campaignService.deleteCampaign(campaignId);
+
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Campanya eliminada'),
+            backgroundColor: AppColors.primary,
+          ),
+        );
+        _loadCampaigns();
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Error eliminant campanya: $e'),
+            backgroundColor: AppColors.error,
+          ),
+        );
+      }
+    }
+  }
+
+  void _showDeleteConfirmation(Campaign campaign) {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Eliminar campanya'),
+        content: const Text('Estàs segur que vols eliminar aquesta campanya?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Cancel·lar'),
+          ),
+          TextButton(
+            onPressed: () {
+              Navigator.pop(context);
+              _deleteCampaign(campaign.id);
+            },
+            style: TextButton.styleFrom(
+              foregroundColor: AppColors.error,
+            ),
+            child: const Text('Eliminar'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildEmptyState() {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(AppConstants.paddingLarge * 2),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(
+              Icons.campaign_outlined,
+              size: 80,
+              color: AppColors.textPrimary.withValues(alpha: 0.3),
+            ),
+            const SizedBox(height: AppConstants.paddingMedium),
+            Text(
+              'Encara no tens cap campanya',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 16,
+                color: AppColors.textPrimary.withValues(alpha: 0.6),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildCampaignCard(Campaign campaign) {
+    final dateFormat = DateFormat('dd/MM/yyyy');
+
+    return Card(
+      margin: const EdgeInsets.symmetric(
+        horizontal: AppConstants.paddingMedium,
+        vertical: 6,
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(AppConstants.paddingMedium),
+        child: Row(
+          children: [
+            // Banner thumbnail
+            Container(
+              width: 100,
+              height: 100,
+              decoration: BoxDecoration(
+                color: AppColors.widgetSecondary,
+                borderRadius: BorderRadius.circular(8),
+                image: campaign.bannerUrl != null && campaign.bannerUrl!.isNotEmpty
+                    ? DecorationImage(
+                        image: NetworkImage(campaign.bannerUrl!),
+                        fit: BoxFit.cover,
+                      )
+                    : null,
+              ),
+              child: campaign.bannerUrl == null || campaign.bannerUrl!.isEmpty
+                  ? Icon(
+                      Icons.campaign,
+                      size: 40,
+                      color: AppColors.primary.withValues(alpha: 0.5),
+                    )
+                  : null,
+            ),
+            const SizedBox(width: AppConstants.paddingMedium),
+            // Campaign info
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (campaign.description != null &&
+                      campaign.description!.isNotEmpty)
+                    Text(
+                      campaign.description!,
+                      style: const TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w500,
+                      ),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  if (campaign.description == null ||
+                      campaign.description!.isEmpty)
+                    Text(
+                      'Sense descripció',
+                      style: TextStyle(
+                        fontSize: 14,
+                        color: AppColors.textPrimary.withValues(alpha: 0.5),
+                        fontStyle: FontStyle.italic,
+                      ),
+                    ),
+                  const SizedBox(height: 4),
+                  if (campaign.startDate != null && campaign.endDate != null)
+                    Row(
+                      children: [
+                        const Icon(Icons.calendar_today, size: 12),
+                        const SizedBox(width: 4),
+                        Text(
+                          '${dateFormat.format(campaign.startDate!)} - ${dateFormat.format(campaign.endDate!)}',
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: AppColors.textPrimary.withValues(alpha: 0.7),
+                          ),
+                        ),
+                      ],
+                    ),
+                  const SizedBox(height: 4),
+                  // Status indicator
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      color: _getStatusColor(campaign.status).withValues(alpha: 0.2),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Text(
+                      _getStatusText(campaign.status),
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                        color: _getStatusColor(campaign.status),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            // Action buttons
+            PopupMenuButton<String>(
+              onSelected: (value) {
+                if (value == 'delete') {
+                  _showDeleteConfirmation(campaign);
+                }
+              },
+              itemBuilder: (context) => [
+                const PopupMenuItem(
+                  value: 'delete',
+                  child: Row(
+                    children: [
+                      Icon(Icons.delete, color: AppColors.error),
+                      SizedBox(width: 8),
+                      Text('Eliminar'),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Color _getStatusColor(String status) {
+    switch (status) {
+      case 'active':
+        return Colors.green;
+      case 'expired':
+        return AppColors.error;
+      default:
+        return AppColors.textPrimary.withValues(alpha: 0.5);
+    }
+  }
+
+  String _getStatusText(String status) {
+    switch (status) {
+      case 'active':
+        return 'Activa';
+      case 'expired':
+        return 'Caducada';
+      default:
+        return 'Esborrany';
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return const Center(
-      child: Text(
-        'Pantalla Campanyes i Promocions',
-        style: AppTextStyles.title,
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      appBar: AppBar(
+        backgroundColor: AppColors.background,
+        elevation: 0,
+        title: const Text(
+          'CAMPANYES I PROMOCIONS',
+          style: TextStyle(
+            color: AppColors.textPrimary,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        centerTitle: true,
+      ),
+      body: _loading
+          ? const Center(child: CircularProgressIndicator())
+          : _campaigns.isEmpty
+              ? _buildEmptyState()
+              : ListView.builder(
+                  padding:
+                      const EdgeInsets.symmetric(vertical: AppConstants.paddingMedium),
+                  itemCount: _campaigns.length,
+                  itemBuilder: (context, index) {
+                    return _buildCampaignCard(_campaigns[index]);
+                  },
+                ),
+      floatingActionButton: FloatingActionButton(
+        onPressed: () {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (_) => const AddCampaignScreen(),
+            ),
+          ).then((_) => _loadCampaigns());
+        },
+        backgroundColor: AppColors.primary,
+        child: const Icon(Icons.add),
       ),
     );
   }

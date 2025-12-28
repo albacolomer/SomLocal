@@ -92,16 +92,24 @@ class _ClientAssociationsScreenState extends State<ClientAssociationsScreen> {
     });
   }
 
+  void _clearAllFilters() {
+    setState(() {
+      _selectedCategory = null;
+      _selectedMunicipi = null;
+    });
+    _filterAssociacions();
+  }
+
   void _showCategoryFilter() {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Filtrar per categoria'),
+        title: const Text('Filtrar per sector'),
         content: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              _buildCategoryOption(null, 'Totes les categories'),
+              _buildCategoryOption(null, 'Tots els sectors'),
               const Divider(),
               ..._categories.map((c) => _buildCategoryOption(c, c)),
             ],
@@ -408,10 +416,14 @@ class _ClientAssociationsScreenState extends State<ClientAssociationsScreen> {
                   horizontal: AppConstants.paddingLarge),
               child: Row(
                 children: [
-                  _buildFilterChip('Filtres', false, () {}),
+                  _buildFilterChip(
+                    'Tots',
+                    _selectedCategory == null && _selectedMunicipi == null,
+                    _clearAllFilters,
+                  ),
                   const SizedBox(width: 8),
                   _buildFilterChip(
-                    'Categories',
+                    'Sector',
                     _selectedCategory != null,
                     _showCategoryFilter,
                   ),

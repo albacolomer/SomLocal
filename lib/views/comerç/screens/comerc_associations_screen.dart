@@ -332,6 +332,7 @@ class _ComercAssociationsScreenState extends State<ComercAssociationsScreen> {
   Widget _buildAssociacioCard(Map<String, dynamic> associacio) {
     final logoUrl = associacio['logo_url'] as String?;
     final nom = associacio['nom'] as String? ?? 'Sense nom';
+    final categoria = associacio['categoria'] as String? ?? '';
     final municipi = associacio['municipi'] as String? ?? '';
     final assocId = associacio['id'] as String;
     final adhesionStatus = _adhesionStatuses[assocId];
@@ -407,7 +408,7 @@ class _ComercAssociationsScreenState extends State<ComercAssociationsScreen> {
 
               const SizedBox(width: AppConstants.paddingMedium),
 
-              // Name and municipi
+              // Name, categoria and municipi
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -423,28 +424,54 @@ class _ComercAssociationsScreenState extends State<ComercAssociationsScreen> {
                       overflow: TextOverflow.ellipsis,
                     ),
                     const SizedBox(height: 4),
-                    Row(
-                      children: [
-                        const Icon(
-                          Icons.location_on,
-                          size: 14,
-                          color: AppColors.primary,
-                        ),
-                        const SizedBox(width: 4),
-                        Expanded(
-                          child: Text(
-                            municipi,
-                            style: TextStyle(
-                              fontSize: 14,
-                              color:
-                                  AppColors.textPrimary.withValues(alpha: 0.7),
-                            ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
+                    if (categoria.isNotEmpty)
+                      Row(
+                        children: [
+                          const Icon(
+                            Icons.category,
+                            size: 14,
+                            color: AppColors.primary,
                           ),
-                        ),
-                      ],
-                    ),
+                          const SizedBox(width: 4),
+                          Expanded(
+                            child: Text(
+                              'Sector: $categoria',
+                              style: TextStyle(
+                                fontSize: 14,
+                                color: AppColors.textPrimary
+                                    .withValues(alpha: 0.7),
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        ],
+                      ),
+                    if (categoria.isNotEmpty && municipi.isNotEmpty)
+                      const SizedBox(height: 2),
+                    if (municipi.isNotEmpty)
+                      Row(
+                        children: [
+                          const Icon(
+                            Icons.location_on,
+                            size: 14,
+                            color: AppColors.primary,
+                          ),
+                          const SizedBox(width: 4),
+                          Expanded(
+                            child: Text(
+                              municipi,
+                              style: TextStyle(
+                                fontSize: 14,
+                                color: AppColors.textPrimary
+                                    .withValues(alpha: 0.7),
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        ],
+                      ),
                   ],
                 ),
               ),

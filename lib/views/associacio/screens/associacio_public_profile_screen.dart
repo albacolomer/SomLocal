@@ -607,25 +607,60 @@ class _AssociacioPublicProfileScreenState
 
               const SizedBox(height: 16),
 
-              // Location
-              Padding(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: AppConstants.paddingLarge),
-                child: Row(
-                  children: [
-                    const Icon(Icons.location_on, size: 20),
-                    const SizedBox(width: 4),
-                    Expanded(
-                      child: Text(
-                        _associacioData?['adreca'] ?? 'C/location...',
-                        style: const TextStyle(fontSize: 14),
+              // Sector
+              if (_associacioData?['categoria'] != null &&
+                  (_associacioData?['categoria'] as String).isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                      horizontal: AppConstants.paddingLarge),
+                  child: Row(
+                    children: [
+                      const Icon(Icons.category, size: 20),
+                      const SizedBox(width: 4),
+                      Expanded(
+                        child: Text(
+                          'Sector: ${_associacioData?['categoria']}',
+                          style: const TextStyle(fontSize: 14),
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
 
-              const SizedBox(height: 24),
+              if (_associacioData?['categoria'] != null &&
+                  (_associacioData?['categoria'] as String).isNotEmpty)
+                const SizedBox(height: 12),
+
+              // Municipi
+              if (_associacioData?['municipi'] != null &&
+                  (_associacioData?['municipi'] as String).isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                      horizontal: AppConstants.paddingLarge),
+                  child: Row(
+                    children: [
+                      const Icon(Icons.location_on, size: 20),
+                      const SizedBox(width: 4),
+                      Expanded(
+                        child: Text(
+                          _associacioData?['municipi'],
+                          style: const TextStyle(fontSize: 14),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+
+              if (_associacioData?['municipi'] != null &&
+                  (_associacioData?['municipi'] as String).isNotEmpty)
+                const SizedBox(height: 24),
+
+              // Add spacing if no sector or municipi
+              if ((_associacioData?['categoria'] == null ||
+                      (_associacioData?['categoria'] as String).isEmpty) &&
+                  (_associacioData?['municipi'] == null ||
+                      (_associacioData?['municipi'] as String).isEmpty))
+                const SizedBox(height: 24),
 
               // Description
               Padding(

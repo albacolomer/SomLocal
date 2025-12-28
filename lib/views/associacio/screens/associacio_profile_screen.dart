@@ -169,20 +169,20 @@ class _AssociacioProfileScreenState extends State<AssociacioProfileScreen> {
             onSave: (value) => _updateField('nom', value),
           ),
 
-          // Sector (editable inline) - se muestra como "Sector" pero guarda en "municipi"
+          // Sector (editable inline)
           EditableField(
             label: 'Sector',
-            value: _associacioData?['municipi'] ?? '',
-            icon: Icons.business,
-            onSave: (value) => _updateField('municipi', value),
+            value: _associacioData?['categoria'] ?? '',
+            icon: Icons.category,
+            onSave: (value) => _updateField('categoria', value),
           ),
 
-          // Ubicación (editable inline)
+          // Municipi (editable inline)
           EditableField(
-            label: 'Ubicació',
-            value: _associacioData?['ubicacio'] ?? '',
+            label: 'Municipi',
+            value: _associacioData?['municipi'] ?? '',
             icon: Icons.location_on,
-            onSave: (value) => _updateField('ubicacio', value),
+            onSave: (value) => _updateField('municipi', value),
           ),
 
           // Descripción (editable inline)

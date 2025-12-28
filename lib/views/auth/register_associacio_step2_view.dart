@@ -28,9 +28,17 @@ class _RegisterAssociacioStep2ViewState
   final _formKey = GlobalKey<FormState>();
 
   final TextEditingController _municipiCtrl = TextEditingController();
+  final TextEditingController _sectorCtrl = TextEditingController();
   final TextEditingController _descripcioCtrl = TextEditingController();
 
   bool _loading = false;
+
+  String? _validateMunicipiOrSector() {
+    if (_municipiCtrl.text.trim().isEmpty && _sectorCtrl.text.trim().isEmpty) {
+      return "Has d'omplir almenys Municipi o Sector";
+    }
+    return null;
+  }
 
   Future<void> registerAssociacio() async {
     if (!_formKey.currentState!.validate()) return;
@@ -52,6 +60,7 @@ class _RegisterAssociacioStep2ViewState
         "nom": widget.nom,
         "email": widget.email,
         "municipi": _municipiCtrl.text.trim(),
+        "categoria": _sectorCtrl.text.trim(),
         "descripcio": _descripcioCtrl.text.trim(),
         "rol": "associacio",
         "data_registre": DateTime.now(),
@@ -138,17 +147,35 @@ class _RegisterAssociacioStep2ViewState
 
                 const SizedBox(height: 40),
 
-                // Municipi o sector
+                // Municipi
                 TextFormField(
                   controller: _municipiCtrl,
-                  decoration:
-                      AppDecorations.inputDecoration("Municipi o sector"),
-                  validator: (value) {
-                    if (value == null || value.isEmpty) {
-                      return "Camp obligatori";
-                    }
-                    return null;
-                  },
+                  decoration: AppDecorations.inputDecoration("Municipi (opcional)"),
+                  validator: (value) => _validateMunicipiOrSector(),
+                ),
+
+                const SizedBox(height: 16),
+
+                // Sector
+                TextFormField(
+                  controller: _sectorCtrl,
+                  decoration: AppDecorations.inputDecoration("Sector (opcional)"),
+                  validator: (value) => _validateMunicipiOrSector(),
+                ),
+
+                const SizedBox(height: 8),
+
+                // Nota informativa
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  child: Text(
+                    "* Has d'omplir almenys un dels dos camps: Municipi o Sector",
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: AppColors.textPrimary.withValues(alpha: 0.6),
+                      fontStyle: FontStyle.italic,
+                    ),
+                  ),
                 ),
 
                 const SizedBox(height: 16),

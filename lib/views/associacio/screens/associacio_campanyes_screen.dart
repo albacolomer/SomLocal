@@ -143,10 +143,13 @@ class _AssociacioCampanyesScreenState
         horizontal: AppConstants.paddingMedium,
         vertical: 6,
       ),
-      child: Padding(
-        padding: const EdgeInsets.all(AppConstants.paddingMedium),
-        child: Row(
-          children: [
+      child: InkWell(
+        onTap: () => _showCampaignDetails(campaign),
+        borderRadius: BorderRadius.circular(12),
+        child: Padding(
+          padding: const EdgeInsets.all(AppConstants.paddingMedium),
+          child: Row(
+            children: [
             // Banner thumbnail
             Container(
               width: 100,
@@ -254,6 +257,161 @@ class _AssociacioCampanyesScreenState
                 ),
               ],
             ),
+          ],
+        ),
+        ),
+      ),
+    );
+  }
+
+  void _showCampaignDetails(Campaign campaign) {
+    final dateFormat = DateFormat('dd/MM/yyyy');
+
+    showDialog(
+      context: context,
+      builder: (context) => Dialog(
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppConstants.borderRadiusMedium),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            // Close button
+            Align(
+              alignment: Alignment.topLeft,
+              child: IconButton(
+                icon: const Icon(Icons.close),
+                onPressed: () => Navigator.pop(context),
+                padding: const EdgeInsets.all(16),
+              ),
+            ),
+            // Title
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 24),
+              child: Text(
+                campaign.description != null && campaign.description!.isNotEmpty
+                    ? campaign.description!
+                    : 'Nom promo',
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.textPrimary,
+                ),
+                textAlign: TextAlign.center,
+              ),
+            ),
+            const SizedBox(height: 20),
+            // Banner
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 24),
+              child: Container(
+                width: double.infinity,
+                height: 200,
+                decoration: BoxDecoration(
+                  color: AppColors.widgetSecondary,
+                  borderRadius: BorderRadius.circular(12),
+                  image: campaign.bannerUrl != null && campaign.bannerUrl!.isNotEmpty
+                      ? DecorationImage(
+                          image: NetworkImage(campaign.bannerUrl!),
+                          fit: BoxFit.cover,
+                        )
+                      : null,
+                ),
+                child: campaign.bannerUrl == null || campaign.bannerUrl!.isEmpty
+                    ? Center(
+                        child: Text(
+                          'banner',
+                          style: TextStyle(
+                            fontSize: 16,
+                            color: AppColors.textPrimary.withValues(alpha: 0.4),
+                          ),
+                        ),
+                      )
+                    : null,
+              ),
+            ),
+            const SizedBox(height: 20),
+            // Description
+            if (campaign.description != null && campaign.description!.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 24),
+                child: Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: AppColors.widgetSecondary.withValues(alpha: 0.3),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Text(
+                    campaign.description!,
+                    style: TextStyle(
+                      fontSize: 14,
+                      color: AppColors.textPrimary.withValues(alpha: 0.7),
+                    ),
+                  ),
+                ),
+              ),
+            const SizedBox(height: 20),
+            // Dates
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 24),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                children: [
+                  // Start date
+                  Expanded(
+                    child: Column(
+                      children: [
+                        Text(
+                          'Inici',
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: AppColors.textPrimary.withValues(alpha: 0.6),
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          campaign.startDate != null
+                              ? dateFormat.format(campaign.startDate!)
+                              : '-',
+                          style: const TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w500,
+                            color: AppColors.textPrimary,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  // End date
+                  Expanded(
+                    child: Column(
+                      children: [
+                        Text(
+                          'Fi',
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: AppColors.textPrimary.withValues(alpha: 0.6),
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          campaign.endDate != null
+                              ? dateFormat.format(campaign.endDate!)
+                              : '-',
+                          style: const TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w500,
+                            color: AppColors.textPrimary,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 24),
           ],
         ),
       ),

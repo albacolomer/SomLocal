@@ -49,4 +49,31 @@ class Campaign {
       'createdAt': createdAt,
     };
   }
+
+  /// Calcula l'estat actual de la campanya basant-se en les dates
+  /// Retorna: 'esborrany', 'programades', 'actives', o 'agotades'
+  static String calculateStatus(DateTime? startDate, DateTime? endDate) {
+    // Si no hi ha dates, és un esborrany
+    if (startDate == null || endDate == null) {
+      return 'esborrany';
+    }
+
+    final now = DateTime.now();
+
+    // Si encara no ha començat
+    if (now.isBefore(startDate)) {
+      return 'programades';
+    }
+
+    // Si ha acabat
+    if (now.isAfter(endDate)) {
+      return 'agotades';
+    }
+
+    // Si està entre les dates d'inici i fi
+    return 'actives';
+  }
+
+  /// Getter que retorna l'estat calculat en temps real
+  String get currentStatus => calculateStatus(startDate, endDate);
 }

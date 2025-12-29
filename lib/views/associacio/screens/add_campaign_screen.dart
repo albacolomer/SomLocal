@@ -119,7 +119,7 @@ class _AddCampaignScreenState extends State<AddCampaignScreen> {
         bannerUrl: bannerUrl,
         startDate: _startDate,
         endDate: _endDate,
-        status: 'active', // Active by default
+        status: Campaign.calculateStatus(_startDate, _endDate),
         createdAt: DateTime.now(),
       );
 

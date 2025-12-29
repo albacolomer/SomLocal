@@ -219,15 +219,15 @@ class _AssociacioCampanyesScreenState
                       vertical: 4,
                     ),
                     decoration: BoxDecoration(
-                      color: _getStatusColor(campaign.status).withValues(alpha: 0.2),
+                      color: _getStatusColor(campaign.currentStatus).withValues(alpha: 0.2),
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Text(
-                      _getStatusText(campaign.status),
+                      _getStatusText(campaign.currentStatus),
                       style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.w600,
-                        color: _getStatusColor(campaign.status),
+                        color: _getStatusColor(campaign.currentStatus),
                       ),
                     ),
                   ),
@@ -262,10 +262,14 @@ class _AssociacioCampanyesScreenState
 
   Color _getStatusColor(String status) {
     switch (status) {
-      case 'active':
+      case 'programades':
+        return Colors.orange;
+      case 'actives':
         return Colors.green;
-      case 'expired':
+      case 'agotades':
         return AppColors.error;
+      case 'esborrany':
+        return AppColors.textPrimary.withValues(alpha: 0.5);
       default:
         return AppColors.textPrimary.withValues(alpha: 0.5);
     }
@@ -273,12 +277,16 @@ class _AssociacioCampanyesScreenState
 
   String _getStatusText(String status) {
     switch (status) {
-      case 'active':
+      case 'programades':
+        return 'Programada';
+      case 'actives':
         return 'Activa';
-      case 'expired':
-        return 'Caducada';
-      default:
+      case 'agotades':
+        return 'Agotada';
+      case 'esborrany':
         return 'Esborrany';
+      default:
+        return 'Desconegut';
     }
   }
 

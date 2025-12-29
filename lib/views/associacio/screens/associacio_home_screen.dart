@@ -5,10 +5,13 @@ import 'package:intl/intl.dart';
 import 'package:somlocal/utils/colors.dart';
 import 'package:somlocal/utils/constants.dart';
 import 'package:somlocal/services/adhesion_service.dart';
+import 'package:somlocal/services/campaign_service.dart';
 import 'package:somlocal/models/adhesion.dart';
+import 'package:somlocal/models/campaign.dart';
 import 'package:somlocal/views/associacio/screens/associacio_comercios_screen.dart';
 import 'package:somlocal/views/associacio/screens/associacio_my_comercios_screen.dart';
 import 'package:somlocal/views/associacio/screens/add_campaign_screen.dart';
+import 'package:somlocal/views/associacio/screens/associacio_campanyes_screen.dart';
 import 'package:somlocal/views/comerç/screens/comerc_public_profile_screen.dart';
 
 class AssociacioHomeScreen extends StatefulWidget {
@@ -20,9 +23,11 @@ class AssociacioHomeScreen extends StatefulWidget {
 
 class _AssociacioHomeScreenState extends State<AssociacioHomeScreen> {
   final AdhesionService _adhesionService = AdhesionService();
+  final CampaignService _campaignService = CampaignService();
 
   List<Adhesion> _recentAdhesions = [];
   List<Adhesion> _pendingRequests = [];
+  List<Campaign> _activeCampaigns = [];
   bool _loading = true;
   String? _associacioNom;
 
@@ -65,11 +70,19 @@ class _AssociacioHomeScreenState extends State<AssociacioHomeScreen> {
       final pending =
           await _adhesionService.getAssociacioPendingRequests(user.uid);
 
+      // 5. Carregar totes les campanyes i filtrar les actives (màxim 3)
+      final allCampaigns = await _campaignService.getAssociacioCampaigns(user.uid);
+      final activeCampaigns = allCampaigns
+          .where((c) => c.currentStatus == 'actives')
+          .take(3)
+          .toList();
+
       if (mounted) {
         setState(() {
           _associacioNom = assocData?['nom'] ?? 'Associació';
           _recentAdhesions = recentAdhesions;
           _pendingRequests = pending;
+          _activeCampaigns = activeCampaigns;
           _loading = false;
         });
       }
@@ -552,47 +565,188 @@ class _AssociacioHomeScreenState extends State<AssociacioHomeScreen> {
   }
 
   Widget _buildCampanyesSection() {
+    final dateFormat = DateFormat('dd/MM/yyyy');
+
+    if (_activeCampaigns.isEmpty) {
+      // Empty state
+      return Padding(
+        padding:
+            const EdgeInsets.symmetric(horizontal: AppConstants.paddingLarge),
+        child: Container(
+          padding: const EdgeInsets.all(AppConstants.paddingLarge),
+          decoration: BoxDecoration(
+            color: AppColors.widgetSecondary.withValues(alpha: 0.5),
+            borderRadius: BorderRadius.circular(AppConstants.borderRadiusMedium),
+          ),
+          child: Column(
+            children: [
+              Icon(
+                Icons.campaign_outlined,
+                size: 48,
+                color: AppColors.textPrimary.withValues(alpha: 0.3),
+              ),
+              const SizedBox(height: 12),
+              Text(
+                'No tens promocions actives',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 14,
+                  color: AppColors.textPrimary.withValues(alpha: 0.7),
+                ),
+              ),
+              const SizedBox(height: 12),
+              TextButton(
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => const AddCampaignScreen(),
+                    ),
+                  ).then((_) => _loadData());
+                },
+                style: TextButton.styleFrom(
+                  foregroundColor: AppColors.primary,
+                ),
+                child: const Text(
+                  'Crea una promoció',
+                  style: TextStyle(
+                    fontWeight: FontWeight.w600,
+                    fontSize: 14,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    // Display active campaigns
     return Padding(
       padding:
           const EdgeInsets.symmetric(horizontal: AppConstants.paddingLarge),
-      child: Container(
-        padding: const EdgeInsets.all(AppConstants.paddingLarge * 1.5),
-        decoration: BoxDecoration(
-          color: AppColors.widgetSecondary,
-          borderRadius: BorderRadius.circular(AppConstants.borderRadiusMedium),
-          border: Border.all(
-            color: AppColors.primary.withValues(alpha: 0.2),
-            width: 1,
-          ),
-        ),
-        child: Column(
-          children: [
-            Icon(
-              Icons.construction,
-              size: 56,
-              color: AppColors.primary.withValues(alpha: 0.5),
-            ),
-            const SizedBox(height: 16),
-            const Text(
-              'Funcionalitat per desenvolupar',
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w600,
-                color: AppColors.textPrimary,
+      child: Column(
+        children: [
+          // Campaign cards
+          ..._activeCampaigns.map((campaign) {
+            return GestureDetector(
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => const AssociacioCampanyesScreen(),
+                  ),
+                ).then((_) => _loadData());
+              },
+              child: Container(
+                margin: const EdgeInsets.only(bottom: AppConstants.paddingMedium),
+                decoration: BoxDecoration(
+                  color: AppColors.widgetSecondary,
+                  borderRadius:
+                      BorderRadius.circular(AppConstants.borderRadiusMedium),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Banner image
+                    if (campaign.bannerUrl != null &&
+                        campaign.bannerUrl!.isNotEmpty)
+                      ClipRRect(
+                        borderRadius: const BorderRadius.only(
+                          topLeft: Radius.circular(AppConstants.borderRadiusMedium),
+                          topRight:
+                              Radius.circular(AppConstants.borderRadiusMedium),
+                        ),
+                        child: Image.network(
+                          campaign.bannerUrl!,
+                          width: double.infinity,
+                          height: 150,
+                          fit: BoxFit.cover,
+                          errorBuilder: (context, error, stackTrace) {
+                            return Container(
+                              width: double.infinity,
+                              height: 150,
+                              color: AppColors.primary.withValues(alpha: 0.1),
+                              child: Icon(
+                                Icons.campaign,
+                                size: 60,
+                                color: AppColors.primary.withValues(alpha: 0.3),
+                              ),
+                            );
+                          },
+                        ),
+                      ),
+                    // Description and dates
+                    Padding(
+                      padding: const EdgeInsets.all(AppConstants.paddingMedium),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          if (campaign.description != null &&
+                              campaign.description!.isNotEmpty)
+                            Text(
+                              campaign.description!,
+                              style: const TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w500,
+                                color: AppColors.textPrimary,
+                              ),
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          if (campaign.description != null &&
+                              campaign.description!.isNotEmpty &&
+                              (campaign.startDate != null ||
+                                  campaign.endDate != null))
+                            const SizedBox(height: 8),
+                          if (campaign.startDate != null &&
+                              campaign.endDate != null)
+                            Row(
+                              children: [
+                                const Icon(Icons.calendar_today,
+                                    size: 14, color: AppColors.primary),
+                                const SizedBox(width: 4),
+                                Text(
+                                  '${dateFormat.format(campaign.startDate!)} - ${dateFormat.format(campaign.endDate!)}',
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    color: AppColors.textPrimary
+                                        .withValues(alpha: 0.7),
+                                  ),
+                                ),
+                              ],
+                            ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          }),
+          // "See all" button if there are campaigns
+          if (_activeCampaigns.isNotEmpty)
+            TextButton(
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => const AssociacioCampanyesScreen(),
+                  ),
+                ).then((_) => _loadData());
+              },
+              style: TextButton.styleFrom(
+                foregroundColor: AppColors.primary,
+              ),
+              child: const Text(
+                'Veure totes les promocions',
+                style: TextStyle(
+                  fontWeight: FontWeight.w600,
+                  fontSize: 14,
+                ),
               ),
             ),
-            const SizedBox(height: 8),
-            Text(
-              'Les campanyes i promocions estaran disponibles properament',
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 13,
-                color: AppColors.textPrimary.withValues(alpha: 0.6),
-              ),
-            ),
-          ],
-        ),
+        ],
       ),
     );
   }

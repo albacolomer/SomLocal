@@ -11,6 +11,7 @@ import 'package:somlocal/models/campaign.dart';
 import 'package:somlocal/views/associacio/screens/associacio_comercios_screen.dart';
 import 'package:somlocal/views/associacio/screens/associacio_my_comercios_screen.dart';
 import 'package:somlocal/views/associacio/screens/add_campaign_screen.dart';
+import 'package:somlocal/views/associacio/screens/edit_campaign_screen.dart';
 import 'package:somlocal/views/associacio/screens/associacio_campanyes_screen.dart';
 import 'package:somlocal/views/comerç/screens/comerc_public_profile_screen.dart';
 
@@ -630,14 +631,7 @@ class _AssociacioHomeScreenState extends State<AssociacioHomeScreen> {
           // Campaign cards
           ..._activeCampaigns.map((campaign) {
             return GestureDetector(
-              onTap: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => const AssociacioCampanyesScreen(),
-                  ),
-                ).then((_) => _loadData());
-              },
+              onTap: () => _showCampaignDetails(campaign),
               child: Container(
                 margin: const EdgeInsets.only(bottom: AppConstants.paddingMedium),
                 decoration: BoxDecoration(
@@ -747,6 +741,186 @@ class _AssociacioHomeScreenState extends State<AssociacioHomeScreen> {
               ),
             ),
         ],
+      ),
+    );
+  }
+
+  void _showCampaignDetails(Campaign campaign) {
+    final dateFormat = DateFormat('dd/MM/yyyy');
+
+    showDialog(
+      context: context,
+      builder: (context) => Dialog(
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppConstants.borderRadiusMedium),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            // Close button
+            Align(
+              alignment: Alignment.topLeft,
+              child: IconButton(
+                icon: const Icon(Icons.close),
+                onPressed: () => Navigator.pop(context),
+                padding: const EdgeInsets.all(16),
+              ),
+            ),
+            // Title
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 24),
+              child: Text(
+                campaign.description != null && campaign.description!.isNotEmpty
+                    ? campaign.description!
+                    : 'Nom promo',
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.textPrimary,
+                ),
+                textAlign: TextAlign.center,
+              ),
+            ),
+            const SizedBox(height: 20),
+            // Banner
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 24),
+              child: Container(
+                width: double.infinity,
+                height: 200,
+                decoration: BoxDecoration(
+                  color: AppColors.widgetSecondary,
+                  borderRadius: BorderRadius.circular(12),
+                  image: campaign.bannerUrl != null && campaign.bannerUrl!.isNotEmpty
+                      ? DecorationImage(
+                          image: NetworkImage(campaign.bannerUrl!),
+                          fit: BoxFit.cover,
+                        )
+                      : null,
+                ),
+                child: campaign.bannerUrl == null || campaign.bannerUrl!.isEmpty
+                    ? Center(
+                        child: Text(
+                          'banner',
+                          style: TextStyle(
+                            fontSize: 16,
+                            color: AppColors.textPrimary.withValues(alpha: 0.4),
+                          ),
+                        ),
+                      )
+                    : null,
+              ),
+            ),
+            const SizedBox(height: 20),
+            // Description
+            if (campaign.description != null && campaign.description!.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 24),
+                child: Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: AppColors.widgetSecondary.withValues(alpha: 0.3),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Text(
+                    campaign.description!,
+                    style: TextStyle(
+                      fontSize: 14,
+                      color: AppColors.textPrimary.withValues(alpha: 0.7),
+                    ),
+                  ),
+                ),
+              ),
+            const SizedBox(height: 20),
+            // Dates
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 24),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                children: [
+                  // Start date
+                  Expanded(
+                    child: Column(
+                      children: [
+                        Text(
+                          'Inici',
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: AppColors.textPrimary.withValues(alpha: 0.6),
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          campaign.startDate != null
+                              ? dateFormat.format(campaign.startDate!)
+                              : '-',
+                          style: const TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w500,
+                            color: AppColors.textPrimary,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  // End date
+                  Expanded(
+                    child: Column(
+                      children: [
+                        Text(
+                          'Fi',
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: AppColors.textPrimary.withValues(alpha: 0.6),
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          campaign.endDate != null
+                              ? dateFormat.format(campaign.endDate!)
+                              : '-',
+                          style: const TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w500,
+                            color: AppColors.textPrimary,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 24),
+            // Edit button
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 24),
+              child: SizedBox(
+                width: double.infinity,
+                child: ElevatedButton.icon(
+                  onPressed: () {
+                    Navigator.pop(context); // Close dialog
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => EditCampaignScreen(campaign: campaign),
+                      ),
+                    ).then((_) => _loadData());
+                  },
+                  icon: const Icon(Icons.edit),
+                  label: const Text('Editar promoció'),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.primary,
+                    foregroundColor: AppColors.white,
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 16),
+          ],
+        ),
       ),
     );
   }

@@ -5,6 +5,7 @@ import 'package:somlocal/services/campaign_service.dart';
 import 'package:somlocal/utils/colors.dart';
 import 'package:somlocal/utils/constants.dart';
 import 'package:somlocal/views/associacio/screens/add_campaign_screen.dart';
+import 'package:somlocal/views/associacio/screens/edit_campaign_screen.dart';
 import 'package:intl/intl.dart';
 
 class AssociacioCampanyesScreen extends StatefulWidget {
@@ -240,11 +241,28 @@ class _AssociacioCampanyesScreenState
             // Action buttons
             PopupMenuButton<String>(
               onSelected: (value) {
-                if (value == 'delete') {
+                if (value == 'edit') {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => EditCampaignScreen(campaign: campaign),
+                    ),
+                  ).then((_) => _loadCampaigns());
+                } else if (value == 'delete') {
                   _showDeleteConfirmation(campaign);
                 }
               },
               itemBuilder: (context) => [
+                const PopupMenuItem(
+                  value: 'edit',
+                  child: Row(
+                    children: [
+                      Icon(Icons.edit, color: AppColors.primary),
+                      SizedBox(width: 8),
+                      Text('Editar'),
+                    ],
+                  ),
+                ),
                 const PopupMenuItem(
                   value: 'delete',
                   child: Row(
@@ -412,6 +430,32 @@ class _AssociacioCampanyesScreenState
               ),
             ),
             const SizedBox(height: 24),
+            // Edit button
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 24),
+              child: SizedBox(
+                width: double.infinity,
+                child: ElevatedButton.icon(
+                  onPressed: () {
+                    Navigator.pop(context); // Close dialog
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => EditCampaignScreen(campaign: campaign),
+                      ),
+                    ).then((_) => _loadCampaigns());
+                  },
+                  icon: const Icon(Icons.edit),
+                  label: const Text('Editar promoció'),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.primary,
+                    foregroundColor: AppColors.white,
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 16),
           ],
         ),
       ),

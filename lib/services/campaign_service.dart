@@ -58,4 +58,18 @@ class CampaignService {
     }
     return null;
   }
+
+  // Get all active campaigns from all associations
+  Future<List<Campaign>> getAllActiveCampaigns() async {
+    final snapshot = await _firestore
+        .collection('campaigns')
+        .orderBy('createdAt', descending: true)
+        .get();
+
+    // Filter for active campaigns client-side using currentStatus
+    return snapshot.docs
+        .map((doc) => Campaign.fromFirestore(doc.id, doc.data()))
+        .where((c) => c.currentStatus == 'actives')
+        .toList();
+  }
 }

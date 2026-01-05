@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:somlocal/utils/colors.dart';
 import 'package:somlocal/views/admin/screens/admin_dashboard_screen.dart';
 import 'package:somlocal/views/admin/screens/admin_clients_screen.dart';
 import 'package:somlocal/views/admin/screens/admin_comercios_screen.dart';
 import 'package:somlocal/views/admin/screens/admin_associations_screen.dart';
+import 'package:somlocal/views/admin/dialogs/change_password_dialog.dart';
+import 'package:somlocal/views/auth/auth_wrapper.dart';
 
 class AdminHomeView extends StatefulWidget {
   const AdminHomeView({super.key});
@@ -28,10 +31,106 @@ class _AdminHomeViewState extends State<AdminHomeView> {
         const AdminAssociationsScreen(),
       ];
 
+  Future<void> _handleChangePassword() async {
+    final result = await showDialog<bool>(
+      context: context,
+      builder: (context) => const ChangePasswordDialog(),
+    );
+
+    if (result == true && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Contrasenya canviada correctament'),
+          backgroundColor: AppColors.primary,
+        ),
+      );
+    }
+  }
+
+  Future<void> _handleLogout() async {
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Tancar sessió'),
+        content: const Text('Estàs segur que vols tancar la sessió?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancel·lar'),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(context, true),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.error,
+              foregroundColor: AppColors.white,
+            ),
+            child: const Text('Tancar sessió'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirm == true) {
+      await FirebaseAuth.instance.signOut();
+      if (mounted) {
+        Navigator.of(context).pushAndRemoveUntil(
+          MaterialPageRoute(builder: (_) => const AuthWrapper()),
+          (_) => false,
+        );
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
+      appBar: AppBar(
+        backgroundColor: AppColors.background,
+        elevation: 0,
+        title: const Text(
+          'ADMINISTRACIÓ',
+          style: TextStyle(
+            color: AppColors.textPrimary,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        centerTitle: true,
+        actions: [
+          PopupMenuButton<String>(
+            icon: const Icon(Icons.more_vert, color: AppColors.primary),
+            onSelected: (value) {
+              if (value == 'change_password') {
+                _handleChangePassword();
+              } else if (value == 'logout') {
+                _handleLogout();
+              }
+            },
+            itemBuilder: (context) => [
+              const PopupMenuItem(
+                value: 'change_password',
+                child: Row(
+                  children: [
+                    Icon(Icons.lock_reset, size: 20),
+                    SizedBox(width: 12),
+                    Text('Canviar contrasenya'),
+                  ],
+                ),
+              ),
+              const PopupMenuItem(
+                value: 'logout',
+                child: Row(
+                  children: [
+                    Icon(Icons.logout, size: 20),
+                    SizedBox(width: 12),
+                    Text('Tancar sessió'),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
       body: SafeArea(
         child: _screens[_currentIndex],
       ),

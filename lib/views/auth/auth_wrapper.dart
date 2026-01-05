@@ -4,7 +4,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:somlocal/views/client/client_home.dart';
 import 'package:somlocal/views/comerç/comerc_home.dart';
 import 'package:somlocal/views/associacio/associacio_home.dart';
-import 'package:somlocal/views/admin/admin_panel.dart';
+import 'package:somlocal/views/admin/admin_home.dart';
 import 'package:somlocal/views/auth/login_view.dart';
 
 class AuthWrapper extends StatefulWidget {
@@ -19,6 +19,28 @@ class _AuthWrapperState extends State<AuthWrapper> {
   String? _cachedRole;
   bool _isLoadingRole = false;
   String? _roleError;
+
+  Future<void> _showBlockedDialog() async {
+    await showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) => AlertDialog(
+        title: const Text('Compte bloquejat'),
+        content: const Text(
+          'El teu compte ha estat bloquejat. Contacta amb l\'administrador per a més informació.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () async {
+              Navigator.of(context).pop();
+              await FirebaseAuth.instance.signOut();
+            },
+            child: const Text('Tancar sessió'),
+          ),
+        ],
+      ),
+    );
+  }
 
   Future<void> _getUserRole(String uid) async {
     // Only fetch if UID changed or no cached role
@@ -38,6 +60,16 @@ class _AuthWrapperState extends State<AuthWrapper> {
       final client = await db.collection("clients").doc(uid).get()
           .timeout(const Duration(seconds: 10));
       if (client.exists) {
+        final data = client.data()!;
+        // Check if user is blocked
+        if (data['blocked'] == true) {
+          WidgetsBinding.instance.addPostFrameCallback((_) async {
+            if (mounted) {
+              await _showBlockedDialog();
+            }
+          });
+          return;
+        }
         setState(() {
           _cachedRole = "client";
           _cachedUid = uid;
@@ -50,6 +82,16 @@ class _AuthWrapperState extends State<AuthWrapper> {
       final comerc = await db.collection("comercos").doc(uid).get()
           .timeout(const Duration(seconds: 10));
       if (comerc.exists) {
+        final data = comerc.data()!;
+        // Check if user is blocked
+        if (data['blocked'] == true) {
+          WidgetsBinding.instance.addPostFrameCallback((_) async {
+            if (mounted) {
+              await _showBlockedDialog();
+            }
+          });
+          return;
+        }
         setState(() {
           _cachedRole = "comerc";
           _cachedUid = uid;
@@ -62,6 +104,16 @@ class _AuthWrapperState extends State<AuthWrapper> {
       final assoc = await db.collection("associacions").doc(uid).get()
           .timeout(const Duration(seconds: 10));
       if (assoc.exists) {
+        final data = assoc.data()!;
+        // Check if user is blocked
+        if (data['blocked'] == true) {
+          WidgetsBinding.instance.addPostFrameCallback((_) async {
+            if (mounted) {
+              await _showBlockedDialog();
+            }
+          });
+          return;
+        }
         setState(() {
           _cachedRole = "associacio";
           _cachedUid = uid;
@@ -194,7 +246,7 @@ class _AuthWrapperState extends State<AuthWrapper> {
           case "associacio":
             return const AssociacioHomeView();
           case "admin":
-            return const AdminPanelView();
+            return const AdminHomeView();
           default:
             return Scaffold(
               body: Center(

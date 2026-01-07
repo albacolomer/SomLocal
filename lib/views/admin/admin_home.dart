@@ -18,8 +18,11 @@ class AdminHomeView extends StatefulWidget {
 class _AdminHomeViewState extends State<AdminHomeView> {
   int _currentIndex = 0;
 
+  final GlobalKey<AdminDashboardScreenState> _dashboardKey = GlobalKey();
+
   List<Widget> get _screens => [
         AdminDashboardScreen(
+          key: _dashboardKey,
           onNavigateToTab: (index) {
             setState(() {
               _currentIndex = index;
@@ -30,6 +33,12 @@ class _AdminHomeViewState extends State<AdminHomeView> {
         const AdminComerciosScreen(),
         const AdminAssociationsScreen(),
       ];
+
+  void _handleRefresh() {
+    if (_currentIndex == 0 && _dashboardKey.currentState != null) {
+      _dashboardKey.currentState!.loadStats();
+    }
+  }
 
   Future<void> _handleChangePassword() async {
     final result = await showDialog<bool>(
@@ -97,6 +106,10 @@ class _AdminHomeViewState extends State<AdminHomeView> {
         ),
         centerTitle: true,
         actions: [
+          IconButton(
+            icon: const Icon(Icons.refresh, color: AppColors.primary),
+            onPressed: _handleRefresh,
+          ),
           PopupMenuButton<String>(
             icon: const Icon(Icons.more_vert, color: AppColors.primary),
             onSelected: (value) {

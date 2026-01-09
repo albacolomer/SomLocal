@@ -202,7 +202,7 @@ class _ClientMapScreenState extends State<ClientMapScreen> {
           onTap: () => _onMarkerTap(comercio['id']),
         ),
         icon: _selectedComercioId == comercio['id']
-            ? BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueAzure)
+            ? BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueOrange)
             : BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueRed),
         onTap: () {
           setState(() {

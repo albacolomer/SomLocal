@@ -5,6 +5,10 @@
         android:label="somlocal"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
+
+        <meta-data
+            android:name="com.google.android.geo.API_KEY"
+            android:value="AIzaSyCi1a4RZWIr2cLiCihQU4ALYyMNOR_0xB0"/>
         <activity
             android:name=".MainActivity"
             android:exported="true"

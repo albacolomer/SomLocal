@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:somlocal/services/geocoding_service.dart';
 
 class AdminService {
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
@@ -135,6 +136,14 @@ class AdminService {
       'ultima_actualizacio': FieldValue.serverTimestamp(),
       'blocked': false,
     });
+
+    // Geocodificar l'adreça en background
+    try {
+      await GeocodingService().geocodeComercio(uid, adreca);
+    } catch (e) {
+      print('Error geocodificant comerç nou: $e');
+      // No throw - el comerç s'ha creat correctament encara que falli la geocodificació
+    }
 
     // Sign out the newly created user
     await _auth.signOut();

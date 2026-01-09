@@ -12,6 +12,7 @@ import 'package:somlocal/views/comerç/widgets/editable_field.dart';
 import 'package:somlocal/views/comerç/widgets/horarios_dialog.dart';
 import 'package:somlocal/views/comerç/widgets/category_selector.dart';
 import 'package:somlocal/views/auth/auth_wrapper.dart';
+import 'package:somlocal/services/geocoding_service.dart';
 
 class ComercProfileScreen extends StatefulWidget {
   const ComercProfileScreen({super.key});
@@ -62,6 +63,17 @@ class _ComercProfileScreenState extends State<ComercProfileScreen> {
           field: value,
           'ultima_actualizacio': DateTime.now(),
         });
+
+        // Si s'actualitza l'adreça, re-geocodificar
+        if (field == 'adreca' && value is String && value.isNotEmpty) {
+          try {
+            await GeocodingService().geocodeComercio(user.uid, value);
+            print('✅ Adreça geocodificada correctament');
+          } catch (e) {
+            print('⚠️ Error geocodificant adreça: $e');
+            // No mostrar error a l'usuari, la geocodificació és opcional
+          }
+        }
 
         if (mounted) {
           setState(() {

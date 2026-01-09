@@ -7,6 +7,10 @@ import 'package:somlocal/utils/styles.dart';
 import 'package:somlocal/views/client/widgets/comercio_card.dart';
 import 'package:somlocal/views/comerç/screens/comerc_public_profile_screen.dart';
 import 'package:somlocal/services/review_service.dart';
+import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:somlocal/services/geocoding_service.dart';
+import 'dart:async';
+import 'dart:math' show Random;
 
 class ClientMapScreen extends StatefulWidget {
   const ClientMapScreen({super.key});
@@ -25,16 +29,27 @@ class _ClientMapScreenState extends State<ClientMapScreen> {
   bool _showOnlyFavorites = false;
   final TextEditingController _searchController = TextEditingController();
 
+  // Variables del mapa
+  GoogleMapController? _mapController;
+  Set<Marker> _markers = {};
+  LatLng? _initialPosition;
+  String? _selectedComercioId;
+  final GeocodingService _geocodingService = GeocodingService();
+  bool _mapLoading = true;
+  static const LatLng _defaultPosition = LatLng(41.5912, 1.5209); // Catalunya
+
   @override
   void initState() {
     super.initState();
     _loadComercios();
     _loadFavoritos();
+    _initializeMap();
   }
 
   @override
   void dispose() {
     _searchController.dispose();
+    _mapController?.dispose();
     super.dispose();
   }
 
@@ -104,6 +119,125 @@ class _ClientMapScreenState extends State<ClientMapScreen> {
     }
   }
 
+  Future<void> _initializeMap() async {
+    setState(() => _mapLoading = true);
+
+    // Wait for commerces to load
+    await Future.delayed(const Duration(milliseconds: 500));
+
+    if (_comercios.isEmpty) {
+      setState(() {
+        _initialPosition = _defaultPosition;
+        _mapLoading = false;
+      });
+      return;
+    }
+
+    // Find first commerce with coordinates
+    Map<String, dynamic>? comercioWithCoords;
+    for (var comercio in _comercios) {
+      if (comercio['latitude'] != null && comercio['longitude'] != null) {
+        comercioWithCoords = comercio;
+        break;
+      }
+    }
+
+    // If no commerce has coordinates, pick random one and geocode
+    if (comercioWithCoords == null) {
+      final randomComerc = _comercios[Random().nextInt(_comercios.length)];
+      final coords = await _geocodingService.geocodeAddress(
+        randomComerc['adreca'] as String,
+      );
+
+      if (coords != null && mounted) {
+        setState(() {
+          _initialPosition = LatLng(coords['latitude']!, coords['longitude']!);
+          _mapLoading = false;
+        });
+
+        // Update Firestore in background
+        _geocodingService.geocodeComercio(randomComerc['id'], randomComerc['adreca']);
+      } else {
+        setState(() {
+          _initialPosition = _defaultPosition;
+          _mapLoading = false;
+        });
+      }
+    } else {
+      setState(() {
+        _initialPosition = LatLng(
+          comercioWithCoords!['latitude'] as double,
+          comercioWithCoords!['longitude'] as double,
+        );
+        _mapLoading = false;
+      });
+    }
+
+    // Generate initial markers
+    _updateMapMarkers();
+  }
+
+  void _updateMapMarkers() {
+    final newMarkers = <Marker>{};
+
+    for (var comercio in _comerciosFiltrados) {
+      final lat = comercio['latitude'] as double?;
+      final lng = comercio['longitude'] as double?;
+
+      if (lat == null || lng == null) {
+        // Skip commerces without coordinates
+        continue;
+      }
+
+      final markerId = MarkerId(comercio['id']);
+      final marker = Marker(
+        markerId: markerId,
+        position: LatLng(lat, lng),
+        infoWindow: InfoWindow(
+          title: comercio['nom'] as String,
+          snippet: '${comercio['categoria']} - ${_formatRating(comercio)}',
+          onTap: () => _onMarkerTap(comercio['id']),
+        ),
+        icon: _selectedComercioId == comercio['id']
+            ? BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueAzure)
+            : BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueRed),
+        onTap: () {
+          setState(() {
+            _selectedComercioId = comercio['id'];
+          });
+          _updateMapMarkers();
+        },
+      );
+
+      newMarkers.add(marker);
+    }
+
+    setState(() {
+      _markers = newMarkers;
+    });
+  }
+
+  String _formatRating(Map<String, dynamic> comercio) {
+    final avgRating = comercio['averageRating'] as double?;
+    final totalReviews = comercio['totalReviews'] as int? ?? 0;
+
+    if (avgRating != null && totalReviews > 0) {
+      return '⭐ ${avgRating.toStringAsFixed(1)} ($totalReviews)';
+    }
+    return 'Sense ressenyes';
+  }
+
+  void _onMarkerTap(String comercioId) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => ComercPublicProfileScreen(
+          comercioId: comercioId,
+        ),
+      ),
+    );
+  }
+
   Future<void> _toggleFavorito(String comercioId) async {
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) return;
@@ -167,6 +301,9 @@ class _ClientMapScreenState extends State<ClientMapScreen> {
         return matchesSearch && matchesCategory && matchesFavorites;
       }).toList();
     });
+
+    // Actualitzar pins del mapa
+    _updateMapMarkers();
   }
 
   void _showCategoryFilter() {
@@ -295,13 +432,12 @@ class _ClientMapScreenState extends State<ClientMapScreen> {
 
         const SizedBox(height: AppConstants.paddingMedium),
 
-        // Mapa Placeholder
+        // Mapa
         Container(
           height: 300,
           margin: const EdgeInsets.symmetric(
               horizontal: AppConstants.paddingLarge),
           decoration: BoxDecoration(
-            color: AppColors.widgetSecondary,
             borderRadius:
                 BorderRadius.circular(AppConstants.borderRadiusMedium),
             border: Border.all(
@@ -309,26 +445,45 @@ class _ClientMapScreenState extends State<ClientMapScreen> {
               width: 2,
             ),
           ),
-          child: Center(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(
-                  Icons.map,
-                  size: 60,
-                  color: AppColors.primary.withValues(alpha: 0.5),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  'Mapa va aquí',
-                  style: TextStyle(
-                    fontSize: 18,
-                    color: AppColors.textPrimary.withValues(alpha: 0.7),
-                    fontWeight: FontWeight.w500,
+          child: ClipRRect(
+            borderRadius:
+                BorderRadius.circular(AppConstants.borderRadiusMedium),
+            child: _mapLoading || _initialPosition == null
+                ? Center(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const CircularProgressIndicator(
+                          color: AppColors.primary,
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          'Carregant mapa...',
+                          style: TextStyle(
+                            fontSize: 14,
+                            color: AppColors.textPrimary.withValues(alpha: 0.7),
+                          ),
+                        ),
+                      ],
+                    ),
+                  )
+                : GoogleMap(
+                    initialCameraPosition: CameraPosition(
+                      target: _initialPosition!,
+                      zoom: 14.0,
+                    ),
+                    markers: _markers,
+                    onMapCreated: (GoogleMapController controller) {
+                      _mapController = controller;
+                    },
+                    myLocationButtonEnabled: false,
+                    myLocationEnabled: false,
+                    zoomControlsEnabled: true,
+                    mapToolbarEnabled: false,
+                    compassEnabled: true,
+                    buildingsEnabled: true,
+                    mapType: MapType.normal,
                   ),
-                ),
-              ],
-            ),
           ),
         ),
 

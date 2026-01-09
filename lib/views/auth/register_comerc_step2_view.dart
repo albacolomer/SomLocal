@@ -5,6 +5,7 @@ import 'package:somlocal/utils/colors.dart';
 import 'package:somlocal/utils/styles.dart';
 import 'package:somlocal/utils/constants.dart';
 import 'package:somlocal/views/auth/auth_wrapper.dart';
+import 'package:somlocal/services/geocoding_service.dart';
 
 class RegisterComercStep2View extends StatefulWidget {
   final String nom;
@@ -61,6 +62,17 @@ class _RegisterComercStep2ViewState extends State<RegisterComercStep2View> {
         "rol": "comerc",
         "data_registre": DateTime.now()
       }).timeout(const Duration(seconds: 10));
+
+      // Geocodificar l'adreça en background
+      try {
+        await GeocodingService().geocodeComercio(
+          cred.user!.uid,
+          _adrecaCtrl.text.trim(),
+        );
+      } catch (e) {
+        print('Error geocodificant comerç: $e');
+        // Continuar encara que falli
+      }
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(

@@ -83,4 +83,5 @@ class DefaultFirebaseOptions {
     authDomain: 'somlocal.firebaseapp.com',
     storageBucket: 'somlocal.firebasestorage.app',
   );
+
 }

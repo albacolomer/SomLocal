@@ -81,6 +81,9 @@ class _ClientMapScreenState extends State<ClientMapScreen> {
           _comerciosFiltrados = _comercios;
           _loading = false;
         });
+
+        // Actualitzar pins del mapa amb les noves dades
+        _updateMapMarkers();
       }
     } catch (e) {
       if (mounted) {
@@ -181,8 +184,8 @@ class _ClientMapScreenState extends State<ClientMapScreen> {
     final newMarkers = <Marker>{};
 
     for (var comercio in _comerciosFiltrados) {
-      final lat = comercio['latitude'] as double?;
-      final lng = comercio['longitude'] as double?;
+      final lat = (comercio['latitude'] as num?)?.toDouble();
+      final lng = (comercio['longitude'] as num?)?.toDouble();
 
       if (lat == null || lng == null) {
         // Skip commerces without coordinates

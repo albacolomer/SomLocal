@@ -66,6 +66,7 @@ class UserCard extends StatelessWidget {
         vertical: AppConstants.paddingSmall,
       ),
       elevation: 2,
+      color: AppColors.background,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppConstants.borderRadiusMedium),
       ),

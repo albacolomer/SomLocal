@@ -24,6 +24,7 @@ class ProductCard extends StatelessWidget {
 
     return Card(
       elevation: 2,
+      color: AppColors.background,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppConstants.borderRadiusMedium),
       ),

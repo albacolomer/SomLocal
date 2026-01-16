@@ -223,6 +223,11 @@ class _ClientAssociationsScreenState extends State<ClientAssociationsScreen> {
         horizontal: AppConstants.paddingMedium,
         vertical: 6,
       ),
+      elevation: 2,
+      color: AppColors.background,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppConstants.borderRadiusMedium),
+      ),
       child: InkWell(
         onTap: () => _navigateToPublicProfile(associacioId),
         child: Padding(

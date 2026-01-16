@@ -70,34 +70,37 @@ class AdminDashboardScreenState extends State<AdminDashboardScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   // Total users card
-                  Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.all(AppConstants.paddingLarge),
-                    decoration: BoxDecoration(
-                      color: AppColors.widgetSecondary,
+                  Card(
+                    elevation: 2,
+                    color: AppColors.background,
+                    shape: RoundedRectangleBorder(
                       borderRadius:
                           BorderRadius.circular(AppConstants.borderRadiusMedium),
                     ),
-                    child: Column(
-                      children: [
-                        const Text(
-                          'TOTAL USUARIS',
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w600,
-                            color: AppColors.textPrimary,
+                    child: Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(AppConstants.paddingLarge),
+                      child: Column(
+                        children: [
+                          const Text(
+                            'TOTAL USUARIS',
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.textPrimary,
+                            ),
                           ),
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          _stats['total'].toString(),
-                          style: const TextStyle(
-                            fontSize: 42,
-                            fontWeight: FontWeight.bold,
-                            color: AppColors.primary,
+                          const SizedBox(height: 8),
+                          Text(
+                            _stats['total'].toString(),
+                            style: const TextStyle(
+                              fontSize: 42,
+                              fontWeight: FontWeight.bold,
+                              color: AppColors.primary,
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
                   const SizedBox(height: AppConstants.paddingLarge),

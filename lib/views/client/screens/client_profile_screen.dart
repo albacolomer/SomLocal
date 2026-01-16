@@ -96,12 +96,16 @@ class _ClientProfileScreenState extends State<ClientProfileScreen> {
     final confirm = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
+        backgroundColor: AppColors.background,
         title: const Text('Tancar sessió'),
         content: const Text('Estàs segur que vols tancar la sessió?'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel·lar'),
+            child: const Text(
+              'Cancel·lar',
+              style: TextStyle(color: AppColors.primary),
+            ),
           ),
           ElevatedButton(
             onPressed: () => Navigator.pop(context, true),

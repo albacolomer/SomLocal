@@ -296,6 +296,7 @@ class _ComercPublicReviewsScreenState
     return Card(
       margin: const EdgeInsets.only(bottom: AppConstants.paddingMedium),
       elevation: 2,
+      color: AppColors.background,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppConstants.borderRadiusMedium),
       ),

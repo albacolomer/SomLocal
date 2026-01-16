@@ -6,6 +6,7 @@ import 'package:somlocal/utils/colors.dart';
 import 'package:somlocal/utils/constants.dart';
 import 'package:somlocal/views/comerç/screens/comerc_public_products_screen.dart';
 import 'package:somlocal/views/comerç/screens/comerc_public_reviews_screen.dart';
+import 'package:somlocal/views/comerç/screens/comerc_campaigns_screen.dart';
 import 'package:somlocal/models/review.dart';
 import 'package:somlocal/services/review_service.dart';
 
@@ -362,6 +363,7 @@ class _ComercPublicProfileScreenState extends State<ComercPublicProfileScreen> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
+        backgroundColor: AppColors.background,
         title: const Text('Horari'),
         content: SingleChildScrollView(
           child: Column(
@@ -404,11 +406,31 @@ class _ComercPublicProfileScreenState extends State<ComercPublicProfileScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Tancar'),
+            child: const Text(
+              'Tancar',
+              style: TextStyle(color: AppColors.primary),
+            ),
           ),
         ],
       ),
     );
+  }
+
+  void _navigateToCampaigns() {
+    final comercioIdForCampaigns = widget.comercioId ??
+        FirebaseAuth.instance.currentUser?.uid;
+
+    if (comercioIdForCampaigns != null) {
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => ComercCampaignsScreen(
+            comercioId: comercioIdForCampaigns,
+            associacioIds: List<String>.from(_comecioData?['associacio_ids'] ?? []),
+          ),
+        ),
+      );
+    }
   }
 
   void _showContactInfo(String type, String value, IconData icon, Color color) {
@@ -445,8 +467,15 @@ class _ComercPublicProfileScreenState extends State<ComercPublicProfileScreen> {
       child: Container(
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: AppColors.widgetSecondary,
+          color: AppColors.background,
           borderRadius: BorderRadius.circular(12),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.1),
+              blurRadius: 4,
+              offset: const Offset(0, 2),
+            ),
+          ],
         ),
         child: Icon(icon, color: color, size: 32),
       ),
@@ -651,9 +680,16 @@ class _ComercPublicProfileScreenState extends State<ComercPublicProfileScreen> {
                   width: double.infinity,
                   padding: const EdgeInsets.all(AppConstants.paddingMedium),
                   decoration: BoxDecoration(
-                    color: AppColors.widgetSecondary,
+                    color: AppColors.background,
                     borderRadius:
                         BorderRadius.circular(AppConstants.borderRadiusMedium),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.1),
+                        blurRadius: 8,
+                        offset: const Offset(0, 2),
+                      ),
+                    ],
                   ),
                   child: Text(
                     _comecioData?['descripcio'] ?? 'Descripcio ...',
@@ -690,9 +726,16 @@ class _ComercPublicProfileScreenState extends State<ComercPublicProfileScreen> {
                       vertical: AppConstants.paddingMedium,
                     ),
                     decoration: BoxDecoration(
-                      color: AppColors.widgetSecondary,
+                      color: AppColors.background,
                       borderRadius:
                           BorderRadius.circular(AppConstants.borderRadiusMedium),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.1),
+                          blurRadius: 8,
+                          offset: const Offset(0, 2),
+                        ),
+                      ],
                     ),
                     child: const Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -718,18 +761,23 @@ class _ComercPublicProfileScreenState extends State<ComercPublicProfileScreen> {
                 padding:
                     const EdgeInsets.symmetric(horizontal: AppConstants.paddingLarge),
                 child: GestureDetector(
-                  onTap: () {
-                    // TODO: Navigate to ofertes
-                  },
+                  onTap: () => _navigateToCampaigns(),
                   child: Container(
                     padding: const EdgeInsets.symmetric(
                       horizontal: AppConstants.paddingMedium,
                       vertical: AppConstants.paddingMedium,
                     ),
                     decoration: BoxDecoration(
-                      color: AppColors.widgetSecondary,
+                      color: AppColors.background,
                       borderRadius:
                           BorderRadius.circular(AppConstants.borderRadiusMedium),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.1),
+                          blurRadius: 8,
+                          offset: const Offset(0, 2),
+                        ),
+                      ],
                     ),
                     child: const Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -766,7 +814,7 @@ class _ComercPublicProfileScreenState extends State<ComercPublicProfileScreen> {
                     ),
                     const SizedBox(height: 16),
                     Row(
-                      mainAxisAlignment: MainAxisAlignment.start,
+                      mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         _buildContactIcon(
                           Icons.email,
@@ -850,19 +898,31 @@ class _ComercPublicProfileScreenState extends State<ComercPublicProfileScreen> {
                       const SizedBox(height: 16),
 
                       // TextField para la reseña
-                      TextField(
-                        controller: _ressenhaController,
-                        maxLines: 5,
-                        enabled: _existingReview == null,
-                        decoration: InputDecoration(
-                          hintText: 'Escriu la teva ressenya...',
-                          filled: true,
-                          fillColor: AppColors.widgetSecondary,
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(
-                              AppConstants.borderRadiusMedium,
+                      Container(
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(AppConstants.borderRadiusMedium),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withValues(alpha: 0.1),
+                              blurRadius: 8,
+                              offset: const Offset(0, 2),
                             ),
-                            borderSide: BorderSide.none,
+                          ],
+                        ),
+                        child: TextField(
+                          controller: _ressenhaController,
+                          maxLines: 5,
+                          enabled: _existingReview == null,
+                          decoration: InputDecoration(
+                            hintText: 'Escriu la teva ressenya...',
+                            filled: true,
+                            fillColor: AppColors.background,
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(
+                                AppConstants.borderRadiusMedium,
+                              ),
+                              borderSide: BorderSide.none,
+                            ),
                           ),
                         ),
                       ),
@@ -1003,6 +1063,7 @@ class _ComercPublicProfileScreenState extends State<ComercPublicProfileScreen> {
     return Card(
       margin: const EdgeInsets.only(bottom: AppConstants.paddingMedium),
       elevation: 2,
+      color: AppColors.background,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppConstants.borderRadiusMedium),
       ),

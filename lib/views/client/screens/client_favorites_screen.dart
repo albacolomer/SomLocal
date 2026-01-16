@@ -262,24 +262,36 @@ class _ClientFavoritesScreenState extends State<ClientFavoritesScreen> {
           Padding(
             padding: const EdgeInsets.symmetric(
                 horizontal: AppConstants.paddingLarge),
-            child: TextField(
-              decoration: InputDecoration(
-                hintText: 'Cercar comerç...',
-                prefixIcon: const Icon(Icons.search),
-                filled: true,
-                fillColor: AppColors.widgetSecondary,
-                border: OutlineInputBorder(
-                  borderRadius:
-                      BorderRadius.circular(AppConstants.borderRadiusMedium),
-                  borderSide: BorderSide.none,
-                ),
+            child: Container(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(AppConstants.borderRadiusMedium),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.1),
+                    blurRadius: 8,
+                    offset: const Offset(0, 2),
+                  ),
+                ],
               ),
-              onChanged: (value) {
-                setState(() {
-                  _searchQuery = value;
-                });
-                _filterFavorites();
-              },
+              child: TextField(
+                decoration: InputDecoration(
+                  hintText: 'Cercar comerç...',
+                  prefixIcon: const Icon(Icons.search),
+                  filled: true,
+                  fillColor: AppColors.background,
+                  border: OutlineInputBorder(
+                    borderRadius:
+                        BorderRadius.circular(AppConstants.borderRadiusMedium),
+                    borderSide: BorderSide.none,
+                  ),
+                ),
+                onChanged: (value) {
+                  setState(() {
+                    _searchQuery = value;
+                  });
+                  _filterFavorites();
+                },
+              ),
             ),
           ),
 
@@ -333,8 +345,15 @@ class _ClientFavoritesScreenState extends State<ClientFavoritesScreen> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         decoration: BoxDecoration(
-          color: isSelected ? AppColors.primary : AppColors.widgetSecondary,
+          color: isSelected ? AppColors.primary : AppColors.background,
           borderRadius: BorderRadius.circular(20),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.1),
+              blurRadius: 4,
+              offset: const Offset(0, 2),
+            ),
+          ],
         ),
         child: Text(
           label,

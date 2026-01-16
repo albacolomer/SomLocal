@@ -73,6 +73,7 @@ class AppDecorations {
     shape: RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(AppConstants.borderRadiusLarge),
     ),
-    elevation: 0,
+    elevation: 4,
+    shadowColor: Colors.black.withValues(alpha: 0.3),
   );
 }

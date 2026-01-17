@@ -144,6 +144,9 @@ class _AssociacioCampanyesScreenState
         horizontal: AppConstants.paddingMedium,
         vertical: 6,
       ),
+      elevation: 4,
+      shadowColor: Colors.black.withValues(alpha: 0.15),
+      color: AppColors.background,
       child: InkWell(
         onTap: () => _showCampaignDetails(campaign),
         borderRadius: BorderRadius.circular(12),
@@ -240,6 +243,7 @@ class _AssociacioCampanyesScreenState
             ),
             // Action buttons
             PopupMenuButton<String>(
+              color: AppColors.background,
               onSelected: (value) {
                 if (value == 'edit') {
                   Navigator.push(
@@ -288,6 +292,7 @@ class _AssociacioCampanyesScreenState
     showDialog(
       context: context,
       builder: (context) => Dialog(
+        backgroundColor: AppColors.background,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppConstants.borderRadiusMedium),
         ),
@@ -303,22 +308,6 @@ class _AssociacioCampanyesScreenState
                 padding: const EdgeInsets.all(16),
               ),
             ),
-            // Title
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 24),
-              child: Text(
-                campaign.description != null && campaign.description!.isNotEmpty
-                    ? campaign.description!
-                    : 'Nom promo',
-                style: const TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.textPrimary,
-                ),
-                textAlign: TextAlign.center,
-              ),
-            ),
-            const SizedBox(height: 20),
             // Banner
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 24),
@@ -530,7 +519,7 @@ class _AssociacioCampanyesScreenState
           ).then((_) => _loadCampaigns());
         },
         backgroundColor: AppColors.primary,
-        child: const Icon(Icons.add),
+        child: const Icon(Icons.add, color: AppColors.background),
       ),
     );
   }

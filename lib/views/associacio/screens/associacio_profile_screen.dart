@@ -107,12 +107,19 @@ class _AssociacioProfileScreenState extends State<AssociacioProfileScreen> {
     final confirm = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Tancar sessió'),
+        backgroundColor: AppColors.background,
+        title: const Text(
+          'Tancar sessió',
+          style: TextStyle(color: AppColors.primary),
+        ),
         content: const Text('Estàs segur que vols tancar la sessió?'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel·lar'),
+            child: const Text(
+              'Cancel·lar',
+              style: TextStyle(color: AppColors.primary),
+            ),
           ),
           ElevatedButton(
             onPressed: () => Navigator.pop(context, true),

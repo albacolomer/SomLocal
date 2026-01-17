@@ -40,7 +40,7 @@ class CampaignService {
     final snapshot = await _firestore
         .collection('campaigns')
         .where('associacioId', isEqualTo: associacioId)
-        .where('status', isEqualTo: 'active')
+        .where('status', isEqualTo: 'actives')
         .orderBy('createdAt', descending: true)
         .get();
 

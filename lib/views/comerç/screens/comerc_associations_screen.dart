@@ -170,7 +170,11 @@ class _ComercAssociationsScreenState extends State<ComercAssociationsScreen> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Filtrar per municipi'),
+        backgroundColor: AppColors.background,
+        title: const Text(
+          'Filtrar per municipi',
+          style: TextStyle(color: AppColors.primary),
+        ),
         content: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -184,7 +188,10 @@ class _ComercAssociationsScreenState extends State<ComercAssociationsScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Tancar'),
+            child: const Text(
+              'Tancar',
+              style: TextStyle(color: AppColors.primary),
+            ),
           ),
         ],
       ),
@@ -263,7 +270,16 @@ class _ComercAssociationsScreenState extends State<ComercAssociationsScreen> {
               scrollDirection: Axis.horizontal,
               child: Row(
                 children: [
-                  _buildFilterChip('Filtres', false, () {}),
+                  _buildFilterChip(
+                    'Tots',
+                    _selectedMunicipi == null,
+                    () {
+                      setState(() {
+                        _selectedMunicipi = null;
+                      });
+                      _filterAssociacions();
+                    },
+                  ),
                   const SizedBox(width: 8),
                   _buildFilterChip(
                     'Municipis',

@@ -313,7 +313,11 @@ class _ClientMapScreenState extends State<ClientMapScreen> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Filtrar per categoria'),
+        backgroundColor: AppColors.background,
+        title: const Text(
+          'Filtrar per categoria',
+          style: TextStyle(color: AppColors.primary),
+        ),
         content: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -335,7 +339,10 @@ class _ClientMapScreenState extends State<ClientMapScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Tancar'),
+            child: const Text(
+              'Tancar',
+              style: TextStyle(color: AppColors.primary),
+            ),
           ),
         ],
       ),
@@ -433,8 +440,6 @@ class _ClientMapScreenState extends State<ClientMapScreen> {
                   _selectedCategory != null,
                   _showCategoryFilter,
                 ),
-                const SizedBox(width: 8),
-                _buildFilterChip('Municipis', false, () {}),
                 const SizedBox(width: 8),
                 _buildFilterChip(
                   'Preferits',

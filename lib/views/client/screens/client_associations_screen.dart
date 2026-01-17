@@ -104,7 +104,11 @@ class _ClientAssociationsScreenState extends State<ClientAssociationsScreen> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Filtrar per sector'),
+        backgroundColor: AppColors.background,
+        title: const Text(
+          'Filtrar per sector',
+          style: TextStyle(color: AppColors.primary),
+        ),
         content: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -118,7 +122,10 @@ class _ClientAssociationsScreenState extends State<ClientAssociationsScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Tancar'),
+            child: const Text(
+              'Tancar',
+              style: TextStyle(color: AppColors.primary),
+            ),
           ),
         ],
       ),
@@ -153,7 +160,11 @@ class _ClientAssociationsScreenState extends State<ClientAssociationsScreen> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Filtrar per municipi'),
+        backgroundColor: AppColors.background,
+        title: const Text(
+          'Filtrar per municipi',
+          style: TextStyle(color: AppColors.primary),
+        ),
         content: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -167,7 +178,10 @@ class _ClientAssociationsScreenState extends State<ClientAssociationsScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Tancar'),
+            child: const Text(
+              'Tancar',
+              style: TextStyle(color: AppColors.primary),
+            ),
           ),
         ],
       ),

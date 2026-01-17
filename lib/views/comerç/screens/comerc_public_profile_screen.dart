@@ -437,6 +437,7 @@ class _ComercPublicProfileScreenState extends State<ComercPublicProfileScreen> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
+        backgroundColor: AppColors.background,
         title: Row(
           children: [
             Icon(icon, color: color),
@@ -451,7 +452,10 @@ class _ComercPublicProfileScreenState extends State<ComercPublicProfileScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Tancar'),
+            child: const Text(
+              'Tancar',
+              style: TextStyle(color: AppColors.primary),
+            ),
           ),
         ],
       ),

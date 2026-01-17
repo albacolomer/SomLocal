@@ -8,6 +8,7 @@ import 'package:somlocal/services/adhesion_service.dart';
 import 'package:somlocal/models/adhesion.dart';
 import 'package:somlocal/views/comerç/screens/comerc_public_profile_screen.dart';
 import 'package:somlocal/views/associacio/screens/associacio_linked_comercios_screen.dart';
+import 'package:somlocal/views/associacio/screens/associacio_campaigns_screen.dart';
 import 'package:somlocal/widgets/adhesion_request_dialog.dart';
 
 class AssociacioPublicProfileScreen extends StatefulWidget {
@@ -190,10 +191,24 @@ class _AssociacioPublicProfileScreenState
     }
   }
 
+  void _navigateToCampaigns() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => AssociacioCampaignsScreen(
+          associacioId: widget.associacioId,
+          associacioNom: _associacioData?['nom'],
+          associacioLogoUrl: _associacioData?['logo_url'],
+        ),
+      ),
+    );
+  }
+
   void _showContactInfo(String type, String value, IconData icon, Color color) {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
+        backgroundColor: AppColors.background,
         title: Row(
           children: [
             Icon(icon, color: color),
@@ -208,7 +223,10 @@ class _AssociacioPublicProfileScreenState
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Tancar'),
+            child: const Text(
+              'Tancar',
+              style: TextStyle(color: AppColors.primary),
+            ),
           ),
         ],
       ),
@@ -224,8 +242,15 @@ class _AssociacioPublicProfileScreenState
       child: Container(
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: AppColors.widgetSecondary,
+          color: AppColors.background,
           borderRadius: BorderRadius.circular(12),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.1),
+              blurRadius: 4,
+              offset: const Offset(0, 2),
+            ),
+          ],
         ),
         child: Icon(icon, color: color, size: 32),
       ),
@@ -670,9 +695,16 @@ class _AssociacioPublicProfileScreenState
                   width: double.infinity,
                   padding: const EdgeInsets.all(AppConstants.paddingMedium),
                   decoration: BoxDecoration(
-                    color: AppColors.widgetSecondary,
+                    color: AppColors.background,
                     borderRadius:
                         BorderRadius.circular(AppConstants.borderRadiusMedium),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.1),
+                        blurRadius: 8,
+                        offset: const Offset(0, 2),
+                      ),
+                    ],
                   ),
                   child: Text(
                     _associacioData?['descripcio'] ?? 'Descripció...',
@@ -694,18 +726,23 @@ class _AssociacioPublicProfileScreenState
                 padding:
                     const EdgeInsets.symmetric(horizontal: AppConstants.paddingLarge),
                 child: GestureDetector(
-                  onTap: () {
-                    // TODO: Navigate to ofertes
-                  },
+                  onTap: () => _navigateToCampaigns(),
                   child: Container(
                     padding: const EdgeInsets.symmetric(
                       horizontal: AppConstants.paddingMedium,
                       vertical: AppConstants.paddingMedium,
                     ),
                     decoration: BoxDecoration(
-                      color: AppColors.widgetSecondary,
+                      color: AppColors.background,
                       borderRadius:
                           BorderRadius.circular(AppConstants.borderRadiusMedium),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.1),
+                          blurRadius: 8,
+                          offset: const Offset(0, 2),
+                        ),
+                      ],
                     ),
                     child: const Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -742,7 +779,7 @@ class _AssociacioPublicProfileScreenState
                     ),
                     const SizedBox(height: 16),
                     Row(
-                      mainAxisAlignment: MainAxisAlignment.start,
+                      mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         _buildContactIcon(
                           Icons.email,

@@ -6,17 +6,20 @@ import 'package:somlocal/views/comerç/widgets/comerc_logo_widget.dart';
 import 'package:somlocal/views/comerç/widgets/comerc_rating_widget.dart';
 import 'package:somlocal/views/comerç/widgets/comerc_menu_button.dart';
 import 'package:somlocal/views/comerç/screens/comerc_public_profile_screen.dart';
+import 'package:somlocal/views/comerç/screens/comerc_campaigns_screen.dart';
 import 'package:somlocal/services/review_service.dart';
 
 class ComercDashboardScreen extends StatefulWidget {
   final String comecioName;
   final String? logoUrl;
+  final List<String> associacioIds;
   final VoidCallback? onProductsPressed;
 
   const ComercDashboardScreen({
     super.key,
     required this.comecioName,
     this.logoUrl,
+    required this.associacioIds,
     this.onProductsPressed,
   });
 
@@ -102,9 +105,20 @@ class _ComercDashboardScreenState extends State<ComercDashboardScreen> {
           const SizedBox(height: 16),
 
           ComercMenuButton(
-            text: "Promocions",
+            text: "Campanyes i Promocions",
             onTap: () {
-              // TODO: Navegar a promociones
+              final user = FirebaseAuth.instance.currentUser;
+              if (user != null) {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => ComercCampaignsScreen(
+                      comercioId: user.uid,
+                      associacioIds: widget.associacioIds,
+                    ),
+                  ),
+                );
+              }
             },
           ),
 

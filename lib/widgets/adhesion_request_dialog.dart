@@ -91,11 +91,20 @@ class AdhesionRequestDialog extends StatelessWidget {
     final dateFormat = DateFormat('dd/MM/yyyy');
 
     return AlertDialog(
-      title: const Text('Sol·licitud d\'adhesió'),
+      backgroundColor: AppColors.background,
+      title: const Text(
+        'Sol·licitud d\'adhesió',
+        style: TextStyle(
+          color: AppColors.primary,
+          fontWeight: FontWeight.bold,
+        ),
+      ),
       content: SizedBox(
         width: double.maxFinite,
         child: Card(
           margin: EdgeInsets.zero,
+          color: AppColors.background,
+          elevation: 2,
           child: Padding(
             padding: const EdgeInsets.all(12),
             child: Column(
@@ -147,6 +156,7 @@ class AdhesionRequestDialog extends StatelessWidget {
                             style: const TextStyle(
                               fontWeight: FontWeight.bold,
                               fontSize: 16,
+                              color: AppColors.primary,
                             ),
                           ),
                           Text(
@@ -204,7 +214,10 @@ class AdhesionRequestDialog extends StatelessWidget {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text('Tancar'),
+          child: const Text(
+            'Tancar',
+            style: TextStyle(color: AppColors.primary),
+          ),
         ),
       ],
     );

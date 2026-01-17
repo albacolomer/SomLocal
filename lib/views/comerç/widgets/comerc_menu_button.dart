@@ -22,13 +22,13 @@ class ComercMenuButton extends StatelessWidget {
           vertical: 18,
         ),
         decoration: BoxDecoration(
-          color: AppColors.widgetSecondary,
+          color: AppColors.primary,
           borderRadius: BorderRadius.circular(AppConstants.borderRadiusMedium),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: 0.08),
-              blurRadius: 8,
-              offset: const Offset(0, 2),
+              color: AppColors.primary.withValues(alpha: 0.3),
+              blurRadius: 10,
+              offset: const Offset(0, 4),
             ),
           ],
         ),
@@ -37,16 +37,16 @@ class ComercMenuButton extends StatelessWidget {
           children: [
             Text(
               text,
-              style: TextStyle(
+              style: const TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.w500,
-                color: AppColors.textPrimary,
+                color: AppColors.white,
               ),
             ),
-            Icon(
+            const Icon(
               Icons.arrow_forward_ios,
               size: 18,
-              color: AppColors.textPrimary,
+              color: AppColors.white,
             ),
           ],
         ),

@@ -320,15 +320,15 @@ class _ClientMapScreenState extends State<ClientMapScreen> {
             children: [
               _buildCategoryOption(null, 'Totes les categories'),
               const Divider(),
-              _buildCategoryOption('Alimentació', 'Alimentació'),
-              _buildCategoryOption('Roba', 'Roba'),
-              _buildCategoryOption('Tecnologia', 'Tecnologia'),
-              _buildCategoryOption('Restaurants', 'Restaurants'),
-              _buildCategoryOption('Serveis', 'Serveis'),
-              _buildCategoryOption('Salut', 'Salut'),
-              _buildCategoryOption('Bellesa', 'Bellesa'),
-              _buildCategoryOption('Esports', 'Esports'),
               _buildCategoryOption('General', 'General'),
+              _buildCategoryOption('Moda', 'Moda'),
+              _buildCategoryOption('Hostaleria', 'Hostaleria'),
+              _buildCategoryOption('Alimentació', 'Alimentació'),
+              _buildCategoryOption('Salut i bellesa', 'Salut i bellesa'),
+              _buildCategoryOption('Tecnologia', 'Tecnologia'),
+              _buildCategoryOption('Serveis', 'Serveis'),
+              _buildCategoryOption('Esport', 'Esport'),
+              _buildCategoryOption('Altres', 'Altres'),
             ],
           ),
         ),
@@ -420,7 +420,13 @@ class _ClientMapScreenState extends State<ClientMapScreen> {
             scrollDirection: Axis.horizontal,
             child: Row(
               children: [
-                _buildFilterChip('Filtres', false, () {}),
+                _buildFilterChip('Tots', _selectedCategory == null && !_showOnlyFavorites, () {
+                  setState(() {
+                    _selectedCategory = null;
+                    _showOnlyFavorites = false;
+                    _filterComercios();
+                  });
+                }),
                 const SizedBox(width: 8),
                 _buildFilterChip(
                   'Categories',

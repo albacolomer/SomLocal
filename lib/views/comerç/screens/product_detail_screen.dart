@@ -59,9 +59,16 @@ class ProductDetailScreen extends StatelessWidget {
                   width: double.infinity,
                   padding: const EdgeInsets.all(AppConstants.paddingMedium),
                   decoration: BoxDecoration(
-                    color: AppColors.widgetSecondary,
+                    color: AppColors.background,
                     borderRadius:
                         BorderRadius.circular(AppConstants.borderRadiusMedium),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.1),
+                        blurRadius: 8,
+                        offset: const Offset(0, 2),
+                      ),
+                    ],
                   ),
                   child: Text(
                     productData['description']?.toString().isNotEmpty == true
@@ -122,12 +129,23 @@ class ProductDetailScreen extends StatelessWidget {
   Widget _buildProductImage() {
     final imageUrl = productData['image_url'] as String?;
 
-    return Container(
-      height: 400,
-      width: double.infinity,
-      decoration: BoxDecoration(
-        color: AppColors.widgetSecondary,
-      ),
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: AppConstants.paddingLarge),
+      child: Container(
+        height: 400,
+        width: double.infinity,
+        decoration: BoxDecoration(
+          color: AppColors.background,
+          borderRadius: BorderRadius.circular(AppConstants.borderRadiusMedium),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.1),
+              blurRadius: 8,
+              offset: const Offset(0, 2),
+            ),
+          ],
+        ),
+        clipBehavior: Clip.antiAlias,
       child: imageUrl != null && imageUrl.isNotEmpty
           ? Image.network(
               imageUrl,
@@ -161,6 +179,7 @@ class ProductDetailScreen extends StatelessWidget {
                 color: AppColors.primary.withValues(alpha: 0.3),
               ),
             ),
+      ),
     );
   }
 

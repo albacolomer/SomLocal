@@ -22,15 +22,15 @@ class _ClientAssociationsScreenState extends State<ClientAssociationsScreen> {
 
   // Categories matching association categories
   final List<String> _categories = [
-    'Alimentació',
-    'Roba',
-    'Tecnologia',
-    'Restaurants',
-    'Serveis',
-    'Salut',
-    'Bellesa',
-    'Esports',
     'General',
+    'Moda',
+    'Hostaleria',
+    'Alimentació',
+    'Salut i bellesa',
+    'Tecnologia',
+    'Serveis',
+    'Esport',
+    'Altres',
   ];
 
   @override

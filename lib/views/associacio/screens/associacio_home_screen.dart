@@ -973,7 +973,7 @@ class _AssociacioHomeScreenState extends State<AssociacioHomeScreen> {
                       horizontal: AppConstants.paddingLarge,
                     ),
                     child: Text(
-                      'Properes campanyes:',
+                      'Campanyes actives:',
                       style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.bold,

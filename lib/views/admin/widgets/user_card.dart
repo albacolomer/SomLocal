@@ -172,6 +172,7 @@ class UserCard extends StatelessWidget {
 
               // Actions menu
               PopupMenuButton<String>(
+                color: AppColors.background,
                 onSelected: (value) {
                   if (value == 'edit') {
                     onEdit();

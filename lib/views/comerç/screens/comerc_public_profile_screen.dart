@@ -1066,84 +1066,108 @@ class _ComercPublicProfileScreenState extends State<ComercPublicProfileScreen> {
   }
 
   Widget _buildReviewCard(Review review) {
-    return Card(
-      margin: const EdgeInsets.only(bottom: AppConstants.paddingMedium),
-      elevation: 2,
-      color: AppColors.background,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppConstants.borderRadiusMedium),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(AppConstants.paddingMedium),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Header amb avatar i nom del client
-            Row(
+    return FutureBuilder<DocumentSnapshot>(
+      future: FirebaseFirestore.instance
+          .collection('clients')
+          .doc(review.clientId)
+          .get(),
+      builder: (context, snapshot) {
+        // Determinar si el client existeix
+        final clientExists = snapshot.hasData && snapshot.data!.exists;
+        final clientData = clientExists
+            ? snapshot.data!.data() as Map<String, dynamic>?
+            : null;
+
+        // Si el client no existeix, mostrar "Usuari eliminat"
+        String nom = 'Usuari';
+        String cognoms = 'eliminat';
+        String? fotoUrl;
+
+        if (clientExists && clientData != null) {
+          nom = clientData['nom'] ?? '';
+          cognoms = clientData['cognoms'] ?? '';
+          fotoUrl = clientData['foto_perfil_url'];
+        }
+
+        return Card(
+          margin: const EdgeInsets.only(bottom: AppConstants.paddingMedium),
+          elevation: 2,
+          color: AppColors.background,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppConstants.borderRadiusMedium),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(AppConstants.paddingMedium),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                CircleAvatar(
-                  radius: 20,
-                  backgroundColor: AppColors.primary.withValues(alpha: 0.2),
-                  backgroundImage: review.clientPhotoUrl != null &&
-                          review.clientPhotoUrl!.isNotEmpty
-                      ? NetworkImage(review.clientPhotoUrl!)
-                      : null,
-                  child: review.clientPhotoUrl == null ||
-                          review.clientPhotoUrl!.isEmpty
-                      ? const Icon(
-                          Icons.person,
-                          color: AppColors.primary,
-                        )
-                      : null,
+                // Header amb avatar i nom del client
+                Row(
+                  children: [
+                    CircleAvatar(
+                      radius: 20,
+                      backgroundColor: AppColors.primary.withValues(alpha: 0.2),
+                      backgroundImage:
+                          fotoUrl != null && fotoUrl.isNotEmpty
+                              ? NetworkImage(fotoUrl)
+                              : null,
+                      child: fotoUrl == null || fotoUrl.isEmpty
+                          ? const Icon(
+                              Icons.person,
+                              color: AppColors.primary,
+                            )
+                          : null,
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            '$nom $cognoms',
+                            style: const TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          Text(
+                            _formatDate(review.timestamp),
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: AppColors.textPrimary.withValues(alpha: 0.6),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        '${review.clientNom} ${review.clientCognoms}',
-                        style: const TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      Text(
-                        _formatDate(review.timestamp),
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: AppColors.textPrimary.withValues(alpha: 0.6),
-                        ),
-                      ),
-                    ],
+
+                const SizedBox(height: 12),
+
+                // Estrelles
+                Row(
+                  children: List.generate(5, (index) {
+                    return Icon(
+                      index < review.rating ? Icons.star : Icons.star_border,
+                      color: AppColors.primary,
+                      size: 20,
+                    );
+                  }),
+                ),
+
+                if (review.comentari != null) ...[
+                  const SizedBox(height: 12),
+                  Text(
+                    review.comentari!,
+                    style: const TextStyle(fontSize: 14),
                   ),
-                ),
+                ],
               ],
             ),
-
-            const SizedBox(height: 12),
-
-            // Estrelles
-            Row(
-              children: List.generate(5, (index) {
-                return Icon(
-                  index < review.rating ? Icons.star : Icons.star_border,
-                  color: AppColors.primary,
-                  size: 20,
-                );
-              }),
-            ),
-
-            if (review.comentari != null) ...[
-              const SizedBox(height: 12),
-              Text(
-                review.comentari!,
-                style: const TextStyle(fontSize: 14),
-              ),
-            ],
-          ],
-        ),
-      ),
+          ),
+        );
+      },
     );
   }
 

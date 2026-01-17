@@ -69,6 +69,7 @@ class _AssociacioLinkedComerciosScreenState
             MaterialPageRoute(
               builder: (_) => ComercPublicProfileScreen(
                 comercioId: adhesion.comercioId,
+                isFromAssociacio: true,
               ),
             ),
           );

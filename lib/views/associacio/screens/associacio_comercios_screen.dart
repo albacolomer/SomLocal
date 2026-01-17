@@ -172,7 +172,11 @@ class _AssociacioComerciosScreenState extends State<AssociacioComerciosScreen> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Filtrar per categoria'),
+        backgroundColor: AppColors.background,
+        title: const Text(
+          'Filtrar per categoria',
+          style: TextStyle(color: AppColors.primary),
+        ),
         content: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -186,7 +190,10 @@ class _AssociacioComerciosScreenState extends State<AssociacioComerciosScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Tancar'),
+            child: const Text(
+              'Tancar',
+              style: TextStyle(color: AppColors.primary),
+            ),
           ),
         ],
       ),
@@ -280,24 +287,35 @@ class _AssociacioComerciosScreenState extends State<AssociacioComerciosScreen> {
           Padding(
             padding: const EdgeInsets.symmetric(
                 horizontal: AppConstants.paddingLarge),
-            child: TextField(
-              decoration: InputDecoration(
-                hintText: 'Cercar comerç...',
-                prefixIcon: const Icon(Icons.search),
-                filled: true,
-                fillColor: AppColors.widgetSecondary,
-                border: OutlineInputBorder(
-                  borderRadius:
-                      BorderRadius.circular(AppConstants.borderRadiusMedium),
-                  borderSide: BorderSide.none,
-                ),
+            child: Container(
+              decoration: BoxDecoration(
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.1),
+                    blurRadius: 8,
+                    offset: const Offset(0, 2),
+                  ),
+                ],
               ),
-              onChanged: (value) {
-                setState(() {
-                  _searchQuery = value;
-                });
-                _filterComercios();
-              },
+              child: TextField(
+                decoration: InputDecoration(
+                  hintText: 'Cercar comerç...',
+                  prefixIcon: const Icon(Icons.search),
+                  filled: true,
+                  fillColor: AppColors.background,
+                  border: OutlineInputBorder(
+                    borderRadius:
+                        BorderRadius.circular(AppConstants.borderRadiusMedium),
+                    borderSide: BorderSide.none,
+                  ),
+                ),
+                onChanged: (value) {
+                  setState(() {
+                    _searchQuery = value;
+                  });
+                  _filterComercios();
+                },
+              ),
             ),
           ),
 
@@ -368,7 +386,9 @@ class _AssociacioComerciosScreenState extends State<AssociacioComerciosScreen> {
         horizontal: AppConstants.paddingMedium,
         vertical: AppConstants.paddingSmall,
       ),
-      elevation: 2,
+      elevation: 4,
+      shadowColor: Colors.black.withValues(alpha: 0.15),
+      color: AppColors.background,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppConstants.borderRadiusMedium),
       ),
@@ -478,6 +498,7 @@ class _AssociacioComerciosScreenState extends State<AssociacioComerciosScreen> {
       MaterialPageRoute(
         builder: (_) => ComercPublicProfileScreen(
           comercioId: comercioId,
+          isFromAssociacio: true,
         ),
       ),
     ).then((_) => _loadData());
@@ -530,8 +551,15 @@ class _AssociacioComerciosScreenState extends State<AssociacioComerciosScreen> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         decoration: BoxDecoration(
-          color: isSelected ? AppColors.primary : AppColors.widgetSecondary,
+          color: isSelected ? AppColors.primary : AppColors.background,
           borderRadius: BorderRadius.circular(20),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.1),
+              blurRadius: 6,
+              offset: const Offset(0, 2),
+            ),
+          ],
         ),
         child: Text(
           label,

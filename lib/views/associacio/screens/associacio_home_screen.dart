@@ -530,6 +530,7 @@ class _AssociacioHomeScreenState extends State<AssociacioHomeScreen> {
                       MaterialPageRoute(
                         builder: (_) => ComercPublicProfileScreen(
                           comercioId: adhesion.comercioId,
+                          isFromAssociacio: true,
                         ),
                       ),
                     );

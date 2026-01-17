@@ -12,10 +12,12 @@ import 'package:somlocal/services/review_service.dart';
 
 class ComercPublicProfileScreen extends StatefulWidget {
   final String? comercioId; // null = ver propio perfil, string = ver otro comercio
+  final bool isFromAssociacio; // true si es visualitza des del rol associació
 
   const ComercPublicProfileScreen({
     super.key,
     this.comercioId,
+    this.isFromAssociacio = false,
   });
 
   @override
@@ -612,8 +614,8 @@ class _ComercPublicProfileScreenState extends State<ComercPublicProfileScreen> {
                       ),
                     ),
 
-                    // Mostrar favorito solo si estamos viendo otro comercio
-                    if (widget.comercioId != null)
+                    // Mostrar favorito solo si estamos viendo otro comercio y NO es desde associació
+                    if (widget.comercioId != null && !widget.isFromAssociacio)
                       IconButton(
                         icon: Icon(
                           _isFavorite ? Icons.favorite : Icons.favorite_border,
@@ -858,8 +860,8 @@ class _ComercPublicProfileScreenState extends State<ComercPublicProfileScreen> {
 
               const SizedBox(height: 24),
 
-              // Sección de reseñas - solo mostrar si es cliente viendo comercio
-              if (widget.comercioId != null)
+              // Sección de reseñas - solo mostrar si es cliente viendo comercio (no associació)
+              if (widget.comercioId != null && !widget.isFromAssociacio)
                 Padding(
                   padding: const EdgeInsets.symmetric(
                     horizontal: AppConstants.paddingLarge,

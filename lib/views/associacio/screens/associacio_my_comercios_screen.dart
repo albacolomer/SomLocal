@@ -406,6 +406,7 @@ class _AssociacioMyComerciosScreenState
             MaterialPageRoute(
               builder: (_) => ComercPublicProfileScreen(
                 comercioId: adhesion.comercioId,
+                isFromAssociacio: true,
               ),
             ),
           );

@@ -34,12 +34,6 @@ class _AdminHomeViewState extends State<AdminHomeView> {
         const AdminAssociationsScreen(),
       ];
 
-  void _handleRefresh() {
-    if (_currentIndex == 0 && _dashboardKey.currentState != null) {
-      _dashboardKey.currentState!.loadStats();
-    }
-  }
-
   Future<void> _handleChangePassword() async {
     final result = await showDialog<bool>(
       context: context,
@@ -60,12 +54,19 @@ class _AdminHomeViewState extends State<AdminHomeView> {
     final confirm = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Tancar sessió'),
+        backgroundColor: AppColors.background,
+        title: const Text(
+          'Tancar sessió',
+          style: TextStyle(color: AppColors.primary),
+        ),
         content: const Text('Estàs segur que vols tancar la sessió?'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel·lar'),
+            child: const Text(
+              'Cancel·lar',
+              style: TextStyle(color: AppColors.primary),
+            ),
           ),
           ElevatedButton(
             onPressed: () => Navigator.pop(context, true),
@@ -106,11 +107,8 @@ class _AdminHomeViewState extends State<AdminHomeView> {
         ),
         centerTitle: true,
         actions: [
-          IconButton(
-            icon: const Icon(Icons.refresh, color: AppColors.primary),
-            onPressed: _handleRefresh,
-          ),
           PopupMenuButton<String>(
+            color: AppColors.background,
             icon: const Icon(Icons.more_vert, color: AppColors.primary),
             onSelected: (value) {
               if (value == 'change_password') {
@@ -124,7 +122,7 @@ class _AdminHomeViewState extends State<AdminHomeView> {
                 value: 'change_password',
                 child: Row(
                   children: [
-                    Icon(Icons.lock_reset, size: 20),
+                    Icon(Icons.lock_reset, size: 20, color: AppColors.primary),
                     SizedBox(width: 12),
                     Text('Canviar contrasenya'),
                   ],
@@ -134,7 +132,7 @@ class _AdminHomeViewState extends State<AdminHomeView> {
                 value: 'logout',
                 child: Row(
                   children: [
-                    Icon(Icons.logout, size: 20),
+                    Icon(Icons.logout, size: 20, color: AppColors.primary),
                     SizedBox(width: 12),
                     Text('Tancar sessió'),
                   ],

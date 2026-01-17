@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:somlocal/utils/colors.dart';
 
 class BlockConfirmationDialog {
   static Future<bool?> show(
@@ -15,7 +16,11 @@ class BlockConfirmationDialog {
     return showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text('$actionCapital usuari'),
+        backgroundColor: AppColors.background,
+        title: Text(
+          '$actionCapital usuari',
+          style: const TextStyle(color: AppColors.primary),
+        ),
         content: Text(
           'Estàs segur que vols $action "$userName"?\n\n'
           '$description',
@@ -23,7 +28,10 @@ class BlockConfirmationDialog {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel·lar'),
+            child: const Text(
+              'Cancel·lar',
+              style: TextStyle(color: AppColors.primary),
+            ),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),

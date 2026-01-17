@@ -124,6 +124,7 @@ class _EditAssociationDialogState extends State<EditAssociationDialog> {
   @override
   Widget build(BuildContext context) {
     return Dialog(
+      backgroundColor: AppColors.background,
       insetPadding: const EdgeInsets.all(AppConstants.paddingLarge),
       child: Container(
         constraints: const BoxConstraints(maxWidth: 600),
@@ -349,7 +350,10 @@ class _EditAssociationDialogState extends State<EditAssociationDialog> {
                 children: [
                   TextButton(
                     onPressed: _loading ? null : () => Navigator.pop(context),
-                    child: const Text('Cancel·lar'),
+                    child: const Text(
+                      'Cancel·lar',
+                      style: TextStyle(color: AppColors.primary),
+                    ),
                   ),
                   const SizedBox(width: 12),
                   ElevatedButton(

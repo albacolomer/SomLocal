@@ -9,7 +9,11 @@ class DeleteConfirmationDialog {
     return showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Eliminar usuari'),
+        backgroundColor: AppColors.background,
+        title: const Text(
+          'Eliminar usuari',
+          style: TextStyle(color: AppColors.primary),
+        ),
         content: Text(
           'Estàs segur que vols eliminar "$userName"?\n\n'
           'Aquesta acció no es pot desfer i eliminarà totes les dades relacionades.',
@@ -17,7 +21,10 @@ class DeleteConfirmationDialog {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel·lar'),
+            child: const Text(
+              'Cancel·lar',
+              style: TextStyle(color: AppColors.primary),
+            ),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),

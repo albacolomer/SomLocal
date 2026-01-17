@@ -440,55 +440,64 @@ class _AssociacioHomeScreenState extends State<AssociacioHomeScreen> {
   Widget _buildRecentComerciosSection() {
     if (_recentAdhesions.isEmpty) {
       // Estat buit
-      return Padding(
-        padding:
-            const EdgeInsets.symmetric(horizontal: AppConstants.paddingLarge),
-        child: Container(
-          padding: const EdgeInsets.all(AppConstants.paddingLarge),
-          decoration: BoxDecoration(
-            color: AppColors.widgetSecondary.withValues(alpha: 0.5),
-            borderRadius: BorderRadius.circular(AppConstants.borderRadiusMedium),
-          ),
-          child: Column(
-            children: [
-              Icon(
-                Icons.store_outlined,
-                size: 48,
-                color: AppColors.textPrimary.withValues(alpha: 0.3),
-              ),
-              const SizedBox(height: 12),
-              Text(
-                'No hi ha comerços adherits en l\'últim mes',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 14,
-                  color: AppColors.textPrimary.withValues(alpha: 0.7),
+      return Center(
+        child: Padding(
+          padding:
+              const EdgeInsets.symmetric(horizontal: AppConstants.paddingLarge),
+          child: Container(
+            padding: const EdgeInsets.all(AppConstants.paddingLarge),
+            decoration: BoxDecoration(
+              color: AppColors.background,
+              borderRadius: BorderRadius.circular(AppConstants.borderRadiusMedium),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.1),
+                  blurRadius: 8,
+                  offset: const Offset(0, 2),
                 ),
-              ),
-              const SizedBox(height: 12),
-              TextButton(
-                onPressed: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => const AssociacioComerciosScreen(
-                        showBackButton: true,
-                      ),
-                    ),
-                  ).then((_) => _loadData());
-                },
-                style: TextButton.styleFrom(
-                  foregroundColor: AppColors.primary,
+              ],
+            ),
+            child: Column(
+              children: [
+                Icon(
+                  Icons.store_outlined,
+                  size: 48,
+                  color: AppColors.textPrimary.withValues(alpha: 0.3),
                 ),
-                child: const Text(
-                  'Explora comerços',
+                const SizedBox(height: 12),
+                Text(
+                  'No hi ha comerços adherits en l\'últim mes',
+                  textAlign: TextAlign.center,
                   style: TextStyle(
-                    fontWeight: FontWeight.w600,
                     fontSize: 14,
+                    color: AppColors.textPrimary.withValues(alpha: 0.7),
                   ),
                 ),
-              ),
-            ],
+                const SizedBox(height: 12),
+                TextButton(
+                  onPressed: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => const AssociacioComerciosScreen(
+                          showBackButton: true,
+                        ),
+                      ),
+                    ).then((_) => _loadData());
+                  },
+                  style: TextButton.styleFrom(
+                    foregroundColor: AppColors.primary,
+                  ),
+                  child: const Text(
+                    'Explora comerços',
+                    style: TextStyle(
+                      fontWeight: FontWeight.w600,
+                      fontSize: 14,
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       );
@@ -751,6 +760,7 @@ class _AssociacioHomeScreenState extends State<AssociacioHomeScreen> {
     showDialog(
       context: context,
       builder: (context) => Dialog(
+        backgroundColor: AppColors.background,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppConstants.borderRadiusMedium),
         ),
@@ -766,22 +776,6 @@ class _AssociacioHomeScreenState extends State<AssociacioHomeScreen> {
                 padding: const EdgeInsets.all(16),
               ),
             ),
-            // Title
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 24),
-              child: Text(
-                campaign.description != null && campaign.description!.isNotEmpty
-                    ? campaign.description!
-                    : 'Nom promo',
-                style: const TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.textPrimary,
-                ),
-                textAlign: TextAlign.center,
-              ),
-            ),
-            const SizedBox(height: 20),
             // Banner
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 24),

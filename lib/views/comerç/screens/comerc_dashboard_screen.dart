@@ -12,14 +12,12 @@ import 'package:somlocal/services/review_service.dart';
 class ComercDashboardScreen extends StatefulWidget {
   final String comecioName;
   final String? logoUrl;
-  final List<String> associacioIds;
   final VoidCallback? onProductsPressed;
 
   const ComercDashboardScreen({
     super.key,
     required this.comecioName,
     this.logoUrl,
-    required this.associacioIds,
     this.onProductsPressed,
   });
 
@@ -114,7 +112,6 @@ class _ComercDashboardScreenState extends State<ComercDashboardScreen> {
                   MaterialPageRoute(
                     builder: (_) => ComercCampaignsScreen(
                       comercioId: user.uid,
-                      associacioIds: widget.associacioIds,
                     ),
                   ),
                 );

@@ -428,7 +428,6 @@ class _ComercPublicProfileScreenState extends State<ComercPublicProfileScreen> {
         MaterialPageRoute(
           builder: (_) => ComercCampaignsScreen(
             comercioId: comercioIdForCampaigns,
-            associacioIds: List<String>.from(_comecioData?['associacio_ids'] ?? []),
           ),
         ),
       );

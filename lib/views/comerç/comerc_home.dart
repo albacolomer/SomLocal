@@ -19,7 +19,6 @@ class _ComercHomeViewState extends State<ComercHomeView> {
   int _currentIndex = 0;
   String _comecioName = "Carregant...";
   String? _logoUrl;
-  List<String> _associacioIds = [];
 
   @override
   void initState() {
@@ -39,7 +38,6 @@ class _ComercHomeViewState extends State<ComercHomeView> {
         setState(() {
           _comecioName = doc.data()?['nom'] ?? 'Comerç';
           _logoUrl = doc.data()?['logo_url'];
-          _associacioIds = List<String>.from(doc.data()?['associacio_ids'] ?? []);
         });
       }
     }
@@ -49,7 +47,6 @@ class _ComercHomeViewState extends State<ComercHomeView> {
         ComercDashboardScreen(
           comecioName: _comecioName,
           logoUrl: _logoUrl,
-          associacioIds: _associacioIds,
           onProductsPressed: () {
             setState(() {
               _currentIndex = 1;

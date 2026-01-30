@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:intl/intl.dart';
 import 'package:somlocal/models/campaign.dart';
+import 'package:somlocal/services/adhesion_service.dart';
 import 'package:somlocal/services/campaign_service.dart';
 import 'package:somlocal/utils/colors.dart';
 import 'package:somlocal/utils/constants.dart';
@@ -9,12 +10,10 @@ import 'package:somlocal/views/associacio/screens/associacio_public_profile_scre
 
 class ComercCampaignsScreen extends StatefulWidget {
   final String comercioId;
-  final List<String> associacioIds;
 
   const ComercCampaignsScreen({
     super.key,
     required this.comercioId,
-    required this.associacioIds,
   });
 
   @override
@@ -23,7 +22,9 @@ class ComercCampaignsScreen extends StatefulWidget {
 
 class _ComercCampaignsScreenState extends State<ComercCampaignsScreen> {
   final CampaignService _campaignService = CampaignService();
+  final AdhesionService _adhesionService = AdhesionService();
 
+  List<String> _associacioIds = [];
   List<Campaign> _campaigns = [];
   Map<String, Map<String, dynamic>> _associacionsData = {};
   bool _loading = true;
@@ -35,17 +36,22 @@ class _ComercCampaignsScreenState extends State<ComercCampaignsScreen> {
   }
 
   Future<void> _loadCampaigns() async {
-    if (widget.associacioIds.isEmpty) {
-      setState(() => _loading = false);
-      return;
-    }
-
     try {
+      // Obtenir IDs d'associacions aprovades des d'adhesions (dades en viu)
+      final approvedIds = await _adhesionService
+          .getComercioApprovedAssociacioIds(widget.comercioId);
+      _associacioIds = approvedIds.toList();
+
+      if (_associacioIds.isEmpty) {
+        setState(() => _loading = false);
+        return;
+      }
+
       // Load campaigns from all associated associations
       final List<Campaign> allCampaigns = [];
       final Map<String, Map<String, dynamic>> associacionsData = {};
 
-      for (final associacioId in widget.associacioIds) {
+      for (final associacioId in _associacioIds) {
         // Load association data
         final assocDoc = await FirebaseFirestore.instance
             .collection('associacions')
@@ -238,7 +244,7 @@ class _ComercCampaignsScreenState extends State<ComercCampaignsScreen> {
             ),
             const SizedBox(height: 16),
             Text(
-              widget.associacioIds.isEmpty
+              _associacioIds.isEmpty
                   ? 'Aquest comerç no pertany a cap associació'
                   : 'No hi ha ofertes ni campanyes actives',
               style: TextStyle(

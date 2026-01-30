@@ -80,6 +80,7 @@ class _AssociacioMyComerciosScreenState
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
+        backgroundColor: AppColors.background,
         title: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
@@ -115,6 +116,7 @@ class _AssociacioMyComerciosScreenState
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
+            style: TextButton.styleFrom(foregroundColor: AppColors.primary),
             child: const Text('Tancar'),
           ),
         ],
@@ -395,7 +397,9 @@ class _AssociacioMyComerciosScreenState
         horizontal: AppConstants.paddingMedium,
         vertical: AppConstants.paddingSmall,
       ),
-      elevation: 2,
+      elevation: 4,
+      shadowColor: Colors.black.withValues(alpha: 0.3),
+      color: AppColors.background,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppConstants.borderRadiusMedium),
       ),
@@ -524,6 +528,7 @@ class _AssociacioMyComerciosScreenState
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
+        backgroundColor: AppColors.background,
         title: const Text('Desadherir-se'),
         content: Text(
           'Estàs segur que vols desadherir-te de ${adhesion.comercioNom}?',

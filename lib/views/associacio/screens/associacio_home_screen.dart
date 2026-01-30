@@ -104,6 +104,7 @@ class _AssociacioHomeScreenState extends State<AssociacioHomeScreen> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
+        backgroundColor: AppColors.background,
         title: Row(
           mainAxisSize: MainAxisSize.min,
           children: [

@@ -100,6 +100,7 @@ class _ComercProductsScreenState extends State<ComercProductsScreen> {
     final confirm = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
+        backgroundColor: AppColors.background,
         title: const Text('Eliminar producte'),
         content: const Text('Estàs segur que vols eliminar aquest producte?'),
         actions: [

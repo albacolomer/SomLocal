@@ -1,10 +1,11 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 
 class GeocodingService {
-  // Geocoding API key (with Geocoding API enabled)
-  static const String _apiKey = 'AIzaSyBoOjuJAe5nSuTqKqx0xgfJWEX5vdI6bVI';
+  // Geocoding API key (loaded from .env)
+  static String get _apiKey => dotenv.env['GOOGLE_MAPS_API_KEY']!;
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
 
   /// Geocode a single address and return coordinates

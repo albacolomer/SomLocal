@@ -3,6 +3,7 @@
 import 'package:firebase_core/firebase_core.dart' show FirebaseOptions;
 import 'package:flutter/foundation.dart'
     show defaultTargetPlatform, kIsWeb, TargetPlatform;
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 
 /// Default [FirebaseOptions] for use with your Firebase apps.
 ///
@@ -40,8 +41,8 @@ class DefaultFirebaseOptions {
     }
   }
 
-  static const FirebaseOptions web = FirebaseOptions(
-    apiKey: 'AIzaSyDqLRNB9CYhgSgHcloSFX-zL_IhySBRssE',
+  static FirebaseOptions get web => FirebaseOptions(
+    apiKey: dotenv.env['FIREBASE_WEB_API_KEY']!,
     appId: '1:274882629355:web:371a73d5d38b7c436c38ae',
     messagingSenderId: '274882629355',
     projectId: 'somlocal',
@@ -49,16 +50,16 @@ class DefaultFirebaseOptions {
     storageBucket: 'somlocal.firebasestorage.app',
   );
 
-  static const FirebaseOptions android = FirebaseOptions(
-    apiKey: 'AIzaSyAZtjrx-odhRqJ2q5GZ1A_0Iit5ysDCUps',
+  static FirebaseOptions get android => FirebaseOptions(
+    apiKey: dotenv.env['FIREBASE_ANDROID_API_KEY']!,
     appId: '1:274882629355:android:27a4e08d49d00d7f6c38ae',
     messagingSenderId: '274882629355',
     projectId: 'somlocal',
     storageBucket: 'somlocal.firebasestorage.app',
   );
 
-  static const FirebaseOptions ios = FirebaseOptions(
-    apiKey: 'AIzaSyBQQcKBH77K8jYvY6oVwtc29E1YXV9-UTY',
+  static FirebaseOptions get ios => FirebaseOptions(
+    apiKey: dotenv.env['FIREBASE_IOS_API_KEY']!,
     appId: '1:274882629355:ios:6c2282b0d7a34f1d6c38ae',
     messagingSenderId: '274882629355',
     projectId: 'somlocal',
@@ -66,8 +67,8 @@ class DefaultFirebaseOptions {
     iosBundleId: 'com.example.somlocal',
   );
 
-  static const FirebaseOptions macos = FirebaseOptions(
-    apiKey: 'AIzaSyBQQcKBH77K8jYvY6oVwtc29E1YXV9-UTY',
+  static FirebaseOptions get macos => FirebaseOptions(
+    apiKey: dotenv.env['FIREBASE_MACOS_API_KEY']!,
     appId: '1:274882629355:ios:6c2282b0d7a34f1d6c38ae',
     messagingSenderId: '274882629355',
     projectId: 'somlocal',
@@ -75,8 +76,8 @@ class DefaultFirebaseOptions {
     iosBundleId: 'com.example.somlocal',
   );
 
-  static const FirebaseOptions windows = FirebaseOptions(
-    apiKey: 'AIzaSyDqLRNB9CYhgSgHcloSFX-zL_IhySBRssE',
+  static FirebaseOptions get windows => FirebaseOptions(
+    apiKey: dotenv.env['FIREBASE_WINDOWS_API_KEY']!,
     appId: '1:274882629355:web:e0fde15718f1f4e66c38ae',
     messagingSenderId: '274882629355',
     projectId: 'somlocal',

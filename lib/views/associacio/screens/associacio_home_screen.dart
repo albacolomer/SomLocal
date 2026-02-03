@@ -538,20 +538,32 @@ class _AssociacioHomeScreenState extends State<AssociacioHomeScreen> {
                   },
                   child: Column(
                     children: [
-                      CircleAvatar(
-                        radius: 40,
-                        backgroundColor:
-                            AppColors.primary.withValues(alpha: 0.2),
-                        backgroundImage: adhesion.comercioLogoUrl != null
-                            ? NetworkImage(adhesion.comercioLogoUrl!)
-                            : null,
-                        child: adhesion.comercioLogoUrl == null
-                            ? Icon(
-                                Icons.store,
-                                size: 35,
-                                color: AppColors.primary.withValues(alpha: 0.5),
-                              )
-                            : null,
+                      Container(
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withValues(alpha: 0.2),
+                              blurRadius: 8,
+                              offset: const Offset(0, 4),
+                            ),
+                          ],
+                        ),
+                        child: CircleAvatar(
+                          radius: 40,
+                          backgroundColor:
+                              AppColors.primary.withValues(alpha: 0.2),
+                          backgroundImage: adhesion.comercioLogoUrl != null
+                              ? NetworkImage(adhesion.comercioLogoUrl!)
+                              : null,
+                          child: adhesion.comercioLogoUrl == null
+                              ? Icon(
+                                  Icons.store,
+                                  size: 35,
+                                  color: AppColors.primary.withValues(alpha: 0.5),
+                                )
+                              : null,
+                        ),
                       ),
                       const SizedBox(height: 8),
                       Text(

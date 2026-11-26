@@ -15,7 +15,7 @@ One app, four roles:
 - **Associations** bring shops together and launch joint campaigns.
 - **Admins** manage shops, associations and users from a dashboard.
 
-  ## Design
+## Design
  
 I designed the full app in Figma before writing code: user flows, use-case diagrams, a colour palette and every screen for each role.
 
